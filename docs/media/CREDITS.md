@@ -68,4 +68,4 @@ Art, portraits and clips extracted from the 0.29 build and resized. Same source 
 |---|---|---|
 | `sim_apoc_1.mp4`, `sim_apoc_2.mp4` | candyscaptions | https://www.redgifs.com/watch/devoteddotinglocust |
 | `sim_tent_1.mp4`, `sim_tent_2.mp4` | voice | https://www.redgifs.com/watch/pinkdecisiveacornbarnacle |
-| `sim_bikini_1.mp4`, `sim_bikini_2.mp4` | bestpornhere | https://www.redgifs.com/watch/separatesquarewilleton |
+| `sim_bikini_1.mp4`, `sim_bikini_2.mp4` | bestpornhere | https://www.redgifs.com/watch/separatesquarewillet |
