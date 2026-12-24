@@ -1,0 +1,8 @@
+# build tooling (downloaded by setup-tools.sh)
+tools/
+
+# build output (docs/index.html is the published copy)
+dist/
+
+.DS_Store
+*.log

@@ -1,0 +1,105 @@
+:: Widgets [widget]
+/* ===================================================================== *
+ * WIDGETS — invoke these from passages:
+ *   <<hud>>
+ *   <<aff "lyra" 5>>           <<stat "lyra" "desire" 8>>
+ *   <<lvl 2>>explicit text<</lvl>>
+ *   <<npcCard "lyra">>
+ *   <<encounters>>    <<wander>>
+ *   <<advance 1>>     <<rest>>
+ * ===================================================================== */
+
+/* ---- HUD: day / phase / content level / coin ---- */
+<<widget "hud">>
+	<div class="hud">
+		<span class="hud-time"><<= setup.timeLabel()>></span>
+		<span class="hud-sep">◆</span>
+		<span class="hud-level"><<= setup.contentLabel()>></span>
+		<span class="hud-sep">◆</span>
+		<span class="hud-coin"><<= $player.coin>> coin</span>
+	</div>
+<</widget>>
+
+/* ---- aff / stat: clamped change + floating toast ---- */
+<<widget "aff">>
+	<<set _id = $args[0], _amt = $args[1]>>
+	<<set _delta = setup.adjust(_id, "aff", _amt)>>
+	<<set _n = setup.npc(_id)>>
+	<<if _delta neq 0 and $cfg.showChanges and _n>>
+		<<run setup.toast("♥ " + _n.name + " " + (_delta > 0 ? "+" : "") + _delta, _delta > 0 ? "up" : "down")>>
+	<</if>>
+<</widget>>
+
+<<widget "stat">>
+	<<set _id = $args[0], _stat = $args[1], _amt = $args[2]>>
+	<<set _delta = setup.adjust(_id, _stat, _amt)>>
+	<<set _n = setup.npc(_id)>>
+	<<if _delta neq 0 and $cfg.showChanges and _n>>
+		<<run setup.toast(setup.STAT_ICONS[_stat] + " " + _n.name + " " + (_delta > 0 ? "+" : "") + _delta, _delta > 0 ? "up" : "down")>>
+	<</if>>
+<</widget>>
+
+/* ---- Content gating: only show the body at or above a content level ----
+ * Usage:  <<lvl 2>>...explicit passage text...<</lvl>>
+ * Level 3 text is also shown when the player has picked 3. If you write no
+ * level-3 variant, <<lvl 2>> covers level 3 for you.
+ */
+<<widget "lvl" container>>
+	<<if $cfg.contentLevel gte $args[0]>>
+		<<= _contents>>
+	<</if>>
+<</widget>>
+
+/* ---- NPC card with bars ---- */
+<<widget "npcCard">>
+	<<set _n = setup.npc($args[0])>>
+	<<if _n>>
+		<div class="npc-card">
+			<div class="npc-top">
+				<span class="npc-name"><<= _n.name>></span>
+				<span class="npc-title"><<= _n.title>></span>
+				<span class="npc-stage"><<= setup.stageLabel(_n)>></span>
+			</div>
+			<<for _stat range ["aff", "trust", "desire"]>>
+				<<= setup.barHTML(_n, _stat)>>
+			<</for>>
+			<<if _n.note neq "">><p class="npc-note"><<= _n.note>></p><</if>>
+		</div>
+	<</if>>
+<</widget>>
+
+/* ---- Encounter list: every scene available where the player is ---- */
+<<widget "encounters">>
+	<<set _list = setup.availableScenes($loc)>>
+	<<if _list.length gt 0>>
+		<div class="encounters">
+			<<for _s range _list>>
+				<div class="encounter-row">
+					<<link _s.title _s.id>><</link>>
+					<<if _s.desc neq "">><span class="encounter-desc"><<= _s.desc>></span><</if>>
+				</div>
+			<</for>>
+		</div>
+	<<else>>
+		<p class="muted">Nothing stirs here right now.</p>
+	<</if>>
+<</widget>>
+
+/* ---- Wander: weighted random encounter at the current location ---- */
+<<widget "wander">>
+	<<set _s = setup.pickScene($loc)>>
+	<<if _s>>
+		<<goto _s.id>>
+	<<else>>
+		<p class="muted">Nothing stirs here right now.</p>
+	<</if>>
+<</widget>>
+
+/* ---- Time helpers ---- */
+<<widget "advance">>
+	<<run setup.advanceTime($args[0] == null ? 1 : $args[0])>>
+<</widget>>
+
+<<widget "rest">>
+	<<run setup.rest()>>
+<</widget>>

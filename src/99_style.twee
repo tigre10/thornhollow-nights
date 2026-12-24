@@ -1,0 +1,192 @@
+:: Style [stylesheet]
+/* Thornhollow Nights — dark romance theme */
+
+:root {
+	--bg: #100d15;
+	--bg-2: #171220;
+	--panel: #1a1423;
+	--ink: #e9e1d6;
+	--muted: #a89db8;
+	--gold: #d8b25a;
+	--rose: #d2648a;
+	--line: #2e2539;
+}
+
+html { background: var(--bg); }
+
+body {
+	margin: 0;
+	background: radial-gradient(1100px 600px at 50% -8%, #1e1629 0%, var(--bg) 62%) fixed, var(--bg);
+	color: var(--ink);
+	font-family: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+	font-size: 17px;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ---------- story column ---------- */
+
+#passages {
+	max-width: 720px;
+	margin: 0 auto;
+	padding: 2.4rem 1.3rem 6rem;
+}
+
+h1, h2, h3 { color: #f3ead9; font-weight: 600; line-height: 1.25; }
+h1 { font-size: 2rem; margin: 0 0 .4em; letter-spacing: .01em; }
+h2 { font-size: 1.45rem; margin: .2em 0 .7em; padding-bottom: .35em; border-bottom: 1px solid var(--line); }
+h3 { font-size: 1.12rem; margin: 1.5em 0 .5em; color: var(--gold); font-style: italic; }
+
+p { margin: 0 0 1em; }
+em { color: #f0dcc0; }
+.muted { color: var(--muted); font-style: italic; }
+.lede { font-size: 1.1rem; color: #cbbfd8; }
+
+a { color: var(--gold); }
+
+/* ---------- links as choices ---------- */
+
+#passages a.link-internal {
+	display: inline-block;
+	color: #f0e6d2;
+	text-decoration: none;
+	background: rgba(216, 178, 90, .07);
+	border: 1px solid rgba(216, 178, 90, .32);
+	border-radius: 2px;
+	padding: .34em .85em;
+	margin: .18em 0 .28em;
+	transition: background .15s, border-color .15s, box-shadow .15s, color .15s;
+}
+#passages a.link-internal:hover,
+#passages a.link-internal:focus {
+	background: rgba(216, 178, 90, .16);
+	border-color: var(--gold);
+	box-shadow: 0 0 16px rgba(216, 178, 90, .18);
+	color: #fff6e0;
+}
+
+.choices { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; margin: 1.2rem 0; }
+.choices a.link-internal { display: block; }
+
+.nav-links { margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.nav-links a.link-internal { font-size: .82rem; padding: .2em .7em; opacity: .8; }
+
+/* ---------- HUD ---------- */
+
+.hud {
+	display: flex; flex-wrap: wrap; align-items: center; gap: .55rem;
+	font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+	color: var(--muted);
+	border-bottom: 1px solid var(--line);
+	padding-bottom: .55rem; margin-bottom: 1.3rem;
+}
+.hud .hud-sep { color: #5b4c6b; font-size: .6rem; }
+.hud .hud-level { color: var(--rose); }
+.hud .hud-coin { color: var(--gold); }
+
+/* ---------- toast notifications ---------- */
+
+#toast-area {
+	position: fixed; right: 1rem; bottom: 1rem; z-index: 200;
+	display: flex; flex-direction: column; align-items: flex-end; gap: .35rem;
+	pointer-events: none;
+}
+.toast {
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: .76rem; letter-spacing: .05em;
+	padding: .32em .7em; border-radius: 3px;
+	background: #1d1626; border: 1px solid var(--line);
+	box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+	animation: toast-in .22s ease-out;
+	transition: opacity .4s, transform .4s;
+}
+.toast.up { color: #a9e8aa; border-color: rgba(120, 220, 130, .35); }
+.toast.down { color: #f08c8c; border-color: rgba(240, 120, 120, .35); }
+.toast.leaving { opacity: 0; transform: translateY(6px); }
+@keyframes toast-in {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* ---------- encounters ---------- */
+
+.encounters { display: flex; flex-direction: column; gap: .45rem; margin: 1.2rem 0 1.5rem; }
+.encounters a.link-internal { display: block; margin: 0; }
+.encounter-desc { display: block; font-size: .8rem; color: var(--muted); font-style: italic; margin-top: .2rem; }
+
+/* ---------- NPC cards ---------- */
+
+.npc-card {
+	background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+	padding: .9rem 1rem; margin: .8rem 0;
+}
+.npc-top { display: flex; align-items: baseline; gap: .55rem; flex-wrap: wrap; }
+.npc-name { font-size: 1.05rem; color: #f3ead9; }
+.npc-title { font-size: .84rem; color: var(--muted); font-style: italic; flex: 1; }
+.npc-stage { font-family: system-ui, sans-serif; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.npc-note { font-size: .82rem; color: var(--muted); margin: .6rem 0 0; font-style: italic; }
+
+.bar-row { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; font-size: .76rem; font-family: system-ui, sans-serif; }
+.bar-label { width: 8.2em; color: var(--muted); }
+.bar { flex: 1; height: 7px; background: #241c2e; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width .3s ease; }
+.bar-fill.aff { background: linear-gradient(90deg, #a5375e, var(--rose)); }
+.bar-fill.trust { background: linear-gradient(90deg, #3f6fa8, #6fa8d8); }
+.bar-fill.desire { background: linear-gradient(90deg, #a35a2c, #e09a4d); }
+.bar-num { width: 2.2em; text-align: right; color: #cbbfd8; font-variant-numeric: tabular-nums; }
+
+/* ---------- content options / tags ---------- */
+
+.content-list { display: flex; flex-direction: column; gap: .5rem; margin: 1.2rem 0; }
+.content-option { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.content-desc { font-size: .82rem; color: var(--muted); font-style: italic; }
+.tag {
+	font-family: system-ui, sans-serif; font-size: .62rem; letter-spacing: .12em;
+	text-transform: uppercase; color: var(--rose);
+	border: 1px solid rgba(210, 100, 138, .4); border-radius: 2px; padding: .05em .4em;
+}
+
+/* ---------- code blocks in the guide ---------- */
+
+pre {
+	background: #0c0a11; border: 1px solid var(--line); border-radius: 3px;
+	padding: .8rem 1rem; overflow-x: auto; font-size: .78rem; line-height: 1.5;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #cbbfd8;
+}
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .86em; color: #d8b25a; }
+
+/* ---------- sidebar ---------- */
+
+#ui-bar {
+	background: var(--bg-2);
+	border-right: 1px solid var(--line);
+	color: var(--ink);
+}
+#ui-bar-body { color: var(--ink); }
+#story-caption { color: var(--ink); padding-top: .2rem; }
+#story-caption .hud { margin-bottom: .8rem; font-size: .62rem; gap: .2rem .5rem; border-bottom: 1px solid var(--line); }
+#story-caption .hud .hud-sep { display: none; }
+
+#story-title { font-size: 1.35rem; text-align: left; line-height: 1.2; }
+
+.side-nav { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; margin-top: .2rem; }
+.side-nav a.link-internal {
+	display: inline-block; font-size: .82rem; color: #e2d6c2; text-decoration: none;
+	border-bottom: 1px solid transparent; padding: .05em 0;
+}
+.side-nav a.link-internal:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+#menu-core a, #menu-story a, #ui-bar a.link-internal { color: #d8c9b0; }
+#menu-core a:hover, #menu-story a:hover { color: var(--gold); }
+
+#ui-bar-toggle, #ui-bar-history a { color: #d8c9b0; }
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 600px) {
+	body { font-size: 16px; }
+	#passages { padding: 1.4rem 1rem 5rem; }
+	h1 { font-size: 1.6rem; }
+	.choices a.link-internal { display: block; width: 100%; box-sizing: border-box; }
+	.bar-label { width: 6.6em; }
+}

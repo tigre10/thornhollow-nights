@@ -1,0 +1,281 @@
+:: Engine [script]
+/*
+ * THORNHOLLOW ENGINE
+ * Put all global helper functions on `setup` (never on `$vars` — functions
+ * do not survive saving/loading). Story data lives in `$`-variables and is
+ * saved automatically by SugarCube.
+ */
+(function () {
+	"use strict";
+
+	/* ------------------------------------------------------------------ *
+	 * Tables
+	 * ------------------------------------------------------------------ */
+
+	var PHASES = ["Morning", "Afternoon", "Evening", "Night"];
+
+	// Relationship stages, unlocked at these affection thresholds.
+	var STAGES = [
+		{ id: "stranger",     label: "Stranger",     min: 0  },
+		{ id: "acquaintance", label: "Acquaintance", min: 20 },
+		{ id: "friend",       label: "Friend",       min: 40 },
+		{ id: "close",        label: "Close",        min: 60 },
+		{ id: "lover",        label: "Lover",        min: 80 }
+	];
+
+	var CONTENT_LABELS = { 1: "Suggestive", 2: "Explicit", 3: "Hardcore" };
+
+	var STAT_LABELS = { aff: "Affection", trust: "Trust", desire: "Desire" };
+	var STAT_ICONS  = { aff: "♥", trust: "✦", desire: "✹" };
+
+	function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+	// Expose read-only tables to passage code.
+	setup.PHASES = PHASES;
+	setup.STAGES = STAGES;
+	setup.CONTENT_LABELS = CONTENT_LABELS;
+	setup.STAT_LABELS = STAT_LABELS;
+	setup.STAT_ICONS = STAT_ICONS;
+
+	/* ------------------------------------------------------------------ *
+	 * NPCs
+	 * ------------------------------------------------------------------ */
+
+	setup.npcs = {};          // registry of every NPC ever defined (for Journal)
+	setup.scenes = [];        // registry of every scene (for Hub listings)
+	setup.sceneMap = Object.create(null);
+
+	// setup.addNPC("lyra", { name: "Lyra", ... }) — call from StoryInit.
+	setup.addNPC = function (id, def) {
+		var npc = Object.assign({
+			id: id,
+			name: id,
+			title: "",
+			aff: 0,
+			trust: 0,
+			desire: 0,
+			stage: "stranger",
+			met: false,
+			note: "",
+			flags: {}
+		}, def || {});
+		npc.id = id;
+		State.variables.npc[id] = npc;
+		setup.npcs[id] = true;
+		setup.refreshStage(npc);
+		return npc;
+	};
+
+	setup.npc = function (id) {
+		return State.variables.npc ? State.variables.npc[id] : undefined;
+	};
+
+	// Mask an NPC as "not yet met" so the first-meeting branch can fire once.
+	setup.meet = function (id) {
+		var n = setup.npc(id);
+		if (!n) return false;
+		if (n.met) return false;
+		n.met = true;
+		return true;
+	};
+
+	setup.stageOf = function (aff) {
+		var out = STAGES[0];
+		for (var i = 0; i < STAGES.length; i++) {
+			if (aff >= STAGES[i].min) out = STAGES[i];
+		}
+		return out;
+	};
+
+	setup.refreshStage = function (npc) {
+		npc.stage = setup.stageOf(npc.aff).id;
+		return npc;
+	};
+
+	setup.stageLabel = function (npc) {
+		return setup.stageOf(npc.aff).label;
+	};
+
+	/*
+	 * setup.adjust("lyra", "aff", 5)
+	 * Clamps to 0..100, refreshes the relationship stage, and returns the
+	 * *actual* change (so callers can show "-0" style feedback honestly).
+	 */
+	setup.adjust = function (id, stat, delta) {
+		var n = setup.npc(id);
+		if (!n) return 0;
+		var before = Number(n[stat]) || 0;
+		n[stat] = clamp(before + delta, 0, 100);
+		if (stat === "aff") setup.refreshStage(n);
+		return n[stat] - before;
+	};
+
+	/* ------------------------------------------------------------------ *
+	 * Time — 4 phases per day
+	 * ------------------------------------------------------------------ */
+
+	setup.timeLabel = function () {
+		var t = State.variables.time;
+		return "Day " + t.day + " · " + PHASES[t.phase];
+	};
+
+	setup.advanceTime = function (n) {
+		var t = State.variables.time;
+		n = n == null ? 1 : n;
+		t.phase += n;
+		while (t.phase > 3) {
+			t.phase -= 4;
+			t.day += 1;
+			setup.newDay();
+		}
+	};
+
+	// Default daily hook: does nothing. Override it in StoryInit or later.
+	setup.onNewDay = null;
+
+	setup.newDay = function () {
+		if (typeof setup.onNewDay === "function") setup.onNewDay();
+	};
+
+	// Sleep until next morning.
+	setup.rest = function () {
+		var t = State.variables.time;
+		t.day += 1;
+		t.phase = 0;
+		setup.newDay();
+	};
+
+	/* ------------------------------------------------------------------ *
+	 * Scenes (weighted, gated, repeatable or one-shot)
+	 * ------------------------------------------------------------------ *
+	 * setup.scene("scene_lyra_shop", {
+	 *   title:  "Visit Lyra's shop",   // shown in the encounter list
+	 *   loc:    "apothecary",          // location id (null = anywhere)
+	 *   phases: [0, 1, 2],              // allowed phases (default all)
+	 *   weight: 3,                      // random pick weight
+	 *   once:   "day" | "game" | null,  // cooldown
+	 *   npc:    "lyra",                 // informational, for journals
+	 *   req:    function () { ... },    // extra gate; return true/false
+	 *   desc:   "short blurb"
+	 * })
+	 * The scene's passage must have the same name as its id.
+	 */
+
+	setup.scene = function (id, opts) {
+		opts = opts || {};
+		var s = {
+			id: id,
+			title: opts.title || id,
+			loc: opts.loc == null ? null : opts.loc,
+			phases: opts.phases || [0, 1, 2, 3],
+			weight: opts.weight == null ? 1 : opts.weight,
+			once: opts.once || null,
+			npc: opts.npc || null,
+			req: opts.req || null,
+			desc: opts.desc || ""
+		};
+		setup.scenes.push(s);
+		setup.sceneMap[id] = s;
+		return s;
+	};
+
+	setup.markSeen = function (id) {
+		var v = State.variables;
+		if (setup.sceneMap[id]) v.seen[id] = v.time.day;
+	};
+
+	setup.sceneAvailable = function (s) {
+		var v = State.variables;
+		if (s.loc !== null && v.loc !== s.loc) return false;
+		if (s.phases.indexOf(v.time.phase) === -1) return false;
+		if (s.once === "game" && v.seen[s.id] !== undefined) return false;
+		if (s.once === "day" && v.seen[s.id] === v.time.day) return false;
+		if (s.req && !s.req()) return false;
+		return true;
+	};
+
+	setup.availableScenes = function (loc) {
+		var v = State.variables;
+		if (loc === undefined) loc = v.loc;
+		return setup.scenes.filter(function (s) {
+			return (s.loc === null || s.loc === loc) && setup.sceneAvailable(s);
+		});
+	};
+
+	// Weighted random pick among available scenes; returns null if none.
+	setup.pickScene = function (loc) {
+		var pool = setup.availableScenes(loc);
+		if (!pool.length) return null;
+		var total = 0, i;
+		for (i = 0; i < pool.length; i++) total += pool[i].weight;
+		var roll = Math.random() * total;
+		for (i = 0; i < pool.length; i++) {
+			roll -= pool[i].weight;
+			if (roll <= 0) return pool[i];
+		}
+		return pool[pool.length - 1];
+	};
+
+	// Called every turn from the PassageHeader special passage.
+	setup.onPassage = function () {
+		var p = State.passage;
+		if (setup.sceneMap[p]) setup.markSeen(p);
+	};
+
+	/* ------------------------------------------------------------------ *
+	 * Content level
+	 * ------------------------------------------------------------------ */
+
+	// One stat row as HTML. Built as a string because macros (<<=>>) are not
+	// evaluated inside HTML attribute values.
+	setup.barHTML = function (npc, stat) {
+		var val = clamp(Number(npc[stat]) || 0, 0, 100);
+		return '<div class="bar-row">'
+			+ '<span class="bar-label">' + STAT_ICONS[stat] + ' ' + STAT_LABELS[stat] + '</span>'
+			+ '<div class="bar"><div class="bar-fill ' + stat + '" style="width:' + val + '%"></div></div>'
+			+ '<span class="bar-num">' + val + '</span>'
+			+ '</div>';
+	};
+
+	setup.level = function () {
+		return State.variables.cfg.contentLevel;
+	};
+
+	setup.contentLabel = function () {
+		return CONTENT_LABELS[setup.level()] || "?";
+	};
+
+	/* ------------------------------------------------------------------ *
+	 * Toasts — floating stat-change notifications
+	 * ------------------------------------------------------------------ *
+	 * Linked with `<<link>>` bodies the output is discarded, so inline
+	 * markup would be invisible. Toasts are DOM elements outside the
+	 * passage, therefore they survive both link bodies and navigation.
+	 */
+
+	setup.toast = function (text, kind) {
+		var area = document.getElementById("toast-area");
+		if (!area) {
+			area = document.createElement("div");
+			area.id = "toast-area";
+			document.body.appendChild(area);
+		}
+		var el = document.createElement("div");
+		el.className = "toast " + (kind || "up");
+		el.textContent = text;
+		area.appendChild(el);
+		setTimeout(function () {
+			el.classList.add("leaving");
+			setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+		}, 2200);
+	};
+
+	/* ------------------------------------------------------------------ *
+	 * Engine config
+	 * ------------------------------------------------------------------ */
+
+	// Passages are authored as HTML (<p>, <h3>, ...), so do not let
+	// SugarCube turn every newline into a <br> — it would litter widget
+	// output with empty lines. Write one <p> per paragraph in your prose.
+	Config.passages.nobr = true;
+})();

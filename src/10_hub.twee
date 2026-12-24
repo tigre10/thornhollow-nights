@@ -1,0 +1,86 @@
+:: Start
+<h1>Thornhollow Nights</h1>
+<p class="lede">An adult fantasy-romance skeleton — engine first, story later.</p>
+
+<p>You come into Thornhollow at dusk with a wet pack and a coin purse that weighs less than you remember. The village sits in the crook of the fae wood: one market yard, one chapel, a row of crooked chimneys, and the smell of woodsmoke against the coming rain.</p>
+<p>Three faces will matter here. Everything after that is yours to write.</p>
+<p class="muted">Tip: the sidebar has your Journal, content level, and this guide.</p>
+
+<div class="choices">
+	<<link "Step off the road">><<goto "Hub">><</link>>
+</div>
+
+:: Hub
+<<hud>>
+<h2>Camp</h2>
+<p>Your camp is on the village edge, fire banked low. Four phases in a day: Morning, Afternoon, Evening, Night. Travelling somewhere costs one phase.</p>
+
+<<encounters>>
+
+<h3>Places</h3>
+<div class="places">
+	<<link "The Market">>
+		<<set $loc = "market">>
+		<<advance 1>>
+		<<goto "loc_market">>
+	<</link>>
+	<<link "Lyra's Apothecary">>
+		<<set $loc = "apothecary">>
+		<<advance 1>>
+		<<goto "loc_apothecary">>
+	<</link>>
+	<<link "The Chapel of the Hearth">>
+		<<set $loc = "chapel">>
+		<<advance 1>>
+		<<goto "loc_chapel">>
+	<</link>>
+</div>
+
+<div class="choices">
+	<<link "Sleep until morning">><<rest>><<goto "Hub">><</link>>
+</div>
+
+:: loc_market
+<<set $loc = "market">>
+<<hud>>
+<h3>The Market</h3>
+<p>A dozen stalls under patched awnings. Fish, turnips, ribbons dyed too bright. Korrin works the yard behind the fishmonger with a practice sword and makes it look like a lesson in patience.</p>
+
+<<encounters>>
+
+<div class="choices">
+	<<if setup.availableScenes($loc).length gt 0>>
+		<<link "Wander">><<wander>><</link>>
+	<</if>>
+	<<link "◂ Back to camp">><<goto "Hub">><</link>>
+</div>
+
+:: loc_apothecary
+<<set $loc = "apothecary">>
+<<hud>>
+<h3>Lyra's Apothecary</h3>
+<p>Bundles hang from every beam — lavender, tansy, something pale you can't name. A curtain behind the counter hides a back room. The kettle is always just about to boil.</p>
+
+<<encounters>>
+
+<div class="choices">
+	<<if setup.availableScenes($loc).length gt 0>>
+		<<link "Wander">><<wander>><</link>>
+	<</if>>
+	<<link "◂ Back to camp">><<goto "Hub">><</link>>
+</div>
+
+:: loc_chapel
+<<set $loc = "chapel">>
+<<hud>>
+<h3>The Chapel of the Hearth</h3>
+<p>Seven candles on the altar, all lit. By day the chapel is empty and cool; by night it belongs to whoever keeps the vigil.</p>
+
+<<encounters>>
+
+<div class="choices">
+	<<if setup.availableScenes($loc).length gt 0>>
+		<<link "Wander">><<wander>><</link>>
+	<</if>>
+	<<link "◂ Back to camp">><<goto "Hub">><</link>>
+</div>

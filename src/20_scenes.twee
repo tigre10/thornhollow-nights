@@ -1,0 +1,145 @@
+:: scene_lyra_shop
+<h3>Lyra's Apothecary</h3>
+<p>The shop smells of dried lavender and, underneath, something sharper — copper, or the rain that never quite dries out of Thornhollow's stone. Lyra doesn't look up from her mortar.</p>
+<p>"If you've come to paw at my jars," she says, "at least buy something first."</p>
+
+<div id="lyra-choices">
+	<div class="choices">
+		<<link "Tease her about the smell">>
+			<<replace "#lyra-choices">>
+				<<aff "lyra" 5>>
+				<p>She sets the pestle down with exaggerated care. "It's <em>valerian</em>, you animal. It smells like a graveyard because it's meant to put people to sleep." A pause. "It isn't working on me."</p>
+				<p class="muted">Her ears are pink.</p>
+				<p class="muted">(stat-change toasts can be turned off in Content level)</p>
+			<</replace>>
+		<</link>>
+		<<link "Buy a tin of salve (3 coin)">>
+			<<set $player.coin = Math.max(0, $player.coin - 3)>>
+			<<replace "#lyra-choices">>
+				<<aff "lyra" 3>>
+				<<stat "lyra" "trust" 2>>
+				<p>She wraps it in brown paper and her fingers brush yours once, deliberately. "Keep it dry. Keep it close."</p>
+			<</replace>>
+		<</link>>
+		<<link "Ask about the woods">>
+			<<replace "#lyra-choices">>
+				<<stat "lyra" "trust" 4>>
+				<p>"Don't go past the standing stones," she says, flat. "Whatever they tell you at the chapel, the wood has its own manners, and it doesn't care whether you learned them."</p>
+				<p class="muted">She puts a small twist of dried leaves in your hand without charging you for it.</p>
+			<</replace>>
+		<</link>>
+	</div>
+</div>
+
+<div class="nav-links"><<link "◂ Back to camp">><<goto "Hub">><</link>></div>
+
+:: scene_lyra_close
+<h3>The Back Room, After Hours</h3>
+<p>Lyra bolted the front door an hour ago. The lamp is low, the kettle cold, and she hasn't asked you to leave.</p>
+
+<<lvl 1>>
+<p>"You keep coming back," she says, half-turned away. "People don't come back to Thornhollow. They leave it." Her thumb traces the rim of a vial that doesn't need tracing.</p>
+<</lvl>>
+
+<<if $npc.lyra.aff gte 60>>
+	<<lvl 2>>
+	<p>She turns, and the distance between you is gone. Her mouth is warm and tastes of the tea she never finished; her hands find your ribs through your shirt, careful, as though you were something she had mixed herself and didn't dare spill.</p>
+	<p>"Tell me you're staying," she says, against your jaw. "Just once. Lie to me, if you have to."</p>
+	<</lvl>>
+	<div class="choices">
+		<<link "Tell her you're staying">>
+			<<aff "lyra" 8>>
+			<<stat "lyra" "desire" 10>>
+			<<stat "lyra" "trust" 5>>
+			<p>"I'm staying." The lamp gutters. She doesn't let you go until morning.</p>
+			<p class="muted">Lyra's relationship stage rises with affection — check the Journal.</p>
+		<</link>>
+	</div>
+
+<<else>>
+	<p class="muted">Something is still holding her back. (Affection 60 with Lyra unlocks this moment.)</p>
+<</if>>
+
+<div class="nav-links"><<link "◂ Back to camp">><<goto "Hub">><</link>></div>
+
+:: scene_korrin_spar
+<h3>The Market Yard</h3>
+<p>Korrin is drilling alone against a hog post — slow, exact, the way a person moves when the war is over and the yard is all they have left of it. He doesn't stop when he hears you.</p>
+<p>"Staring's free," he says. "Come to learn something, it costs."</p>
+
+<<if $npc.korrin.trust gte 10>>
+	<div class="choices">
+		<<link "Ask him to show you the guard">>
+			<<aff "korrin" 5>>
+			<<stat "korrin" "trust" 5>>
+			<p>He steps behind you, corrects your grip with two fingers, and doesn't step back right away. "Again," he says, quieter. "You're getting it."</p>
+		<</link>>
+		<<link "Tell him he fights like a man with something to prove">>
+			<<aff "korrin" 3>>
+			<<stat "korrin" "desire" 4>>
+			<p>He laughs, short and surprised. "Everyone in this village has something to prove." He wipes his brow. "You're no exception, or you wouldn't be watching."</p>
+		<</link>>
+	</div>
+
+<<else>>
+	<div class="choices">
+		<<link "Offer to spar with him">>
+			<<aff "korrin" 5>>
+			<<stat "korrin" "trust" 10>>
+			<p>He hands you a stick and takes your first swing on his forearm. "You don't hold back," he says. "Good."</p>
+		<</link>>
+		<<link "Leave him to it">>
+			<p class="muted">You watch a moment longer, then go.</p>
+		<</link>>
+	</div>
+
+<</if>>
+
+<div class="nav-links"><<link "◂ Back to camp">><<goto "Hub">><</link>></div>
+
+:: scene_mirelle_vigil
+<h3>The Night Vigil</h3>
+<p>Mirelle kneels before the altar with a taper in her hand, lighting the seventh candle. Without turning: "You walk loudly for someone who meant to come quietly."</p>
+<p>She banks the taper on the altar and rises. Firelight catches the pale line of her throat, the silver chain of her office.</p>
+
+<<lvl 1>>
+<p>"Stay, if you like," she says. "The vigil is long, and it is easier kept with company."</p>
+<</lvl>>
+
+<<lvl 2>>
+<p>She holds out one hand, palm up, and after a moment you put yours in it. Her other hand comes up to your face; her thumb is cool from the stone, her mouth warmer than you expected, and she kisses like someone who had thought about it carefully and then stopped thinking.</p>
+<p>"There," she says, drawing back half an inch. "Now it's a vigil worth keeping."</p>
+<</lvl>>
+
+<div class="choices">
+	<<link "Stay and keep the vigil with her">>
+		<<aff "mirelle" 6>>
+		<<stat "mirelle" "trust" 3>>
+		<p>You stay until the candles burn down to stubs. Neither of you speaks. It isn't that kind of night.</p>
+	<</link>>
+	<<link "Leave her to her prayers">>
+		<p class="muted">She turns back to the altar. "Tomorrow, then."</p>
+	<</link>>
+</div>
+
+<div class="nav-links"><<link "◂ Back to camp">><<goto "Hub">><</link>></div>
+
+:: scene_camp_fire
+<h3>Sit by the Fire</h3>
+<p>You bank the embers with the flat of your boot and let the day come back to you one piece at a time — the way Lyra's voice went quiet on the ends of her sentences, the way Korrin sets his feet, the chapel's seventh candle.</p>
+<p>Three weeks here, and Thornhollow has begun to feel less like a stop and more like a decision.</p>
+
+<div class="choices">
+	<<link "Think about Lyra">>
+		<<set $flags.thought_of = "lyra">>
+		<<aff "lyra" 2>>
+		<p class="muted">Her lantern is still burning behind the apothecary's shutters, if you want to know.</p>
+	<</link>>
+	<<link "Think about the road ahead">>
+		<<set $flags.thought_of = "road">>
+		<<stat "mirelle" "trust" 1>>
+		<p class="muted">Somewhere past the standing stones there is a village that has never heard of you. It seems less appealing than it used to.</p>
+	<</link>>
+</div>
+
+<div class="nav-links"><<link "◂ Back to camp">><<goto "Hub">><</link>></div>

@@ -1,0 +1,11 @@
+:: StoryTitle
+Thornhollow Nights
+
+:: StoryData
+{
+  "ifid": "8F4B2C1A-7D3E-4A9B-9C5F-2E6D1A3B4C5D",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Start",
+  "zoom": 1
+}

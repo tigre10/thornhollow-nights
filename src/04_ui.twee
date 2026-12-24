@@ -1,0 +1,131 @@
+:: StoryCaption
+<<hud>>
+<div class="side-nav">
+	<<link "Journal">><<goto "Journal">><</link>>
+	<<link "Content level">><<goto "Content">><</link>>
+	<<link "Writer's guide">><<goto "Guide">><</link>>
+</div>
+
+:: PassageHeader
+<<run setup.onPassage()>>
+
+:: Journal
+<h2>Journal</h2>
+<p class="muted">Who is in your orbit, and where you stand with them.</p>
+
+<<for _id range Object.keys($npc)>>
+	<<npcCard _id>>
+<</for>>
+
+<p class="muted">Stages unlock at Affection 0 Stranger · 20 Acquaintance · 40 Friend · 60 Close · 80 Lover.</p>
+
+<div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>
+
+:: Content
+<h2>Content level</h2>
+<p>How explicit should intimate scenes be written? This is saved with your playthrough.</p>
+
+<div class="content-list">
+	<div class="content-option">
+		<<link "Suggestive">><<set $cfg.contentLevel = 1>><<goto "Content">><</link>>
+		<<if $cfg.contentLevel is 1>><span class="tag">current</span><</if>>
+		<span class="content-desc">Kissing, tension, fade to black.</span>
+	</div>
+	<div class="content-option">
+		<<link "Explicit">><<set $cfg.contentLevel = 2>><<goto "Content">><</link>>
+		<<if $cfg.contentLevel is 2>><span class="tag">current</span><</if>>
+		<span class="content-desc">Sex written on the page.</span>
+	</div>
+	<div class="content-option">
+		<<link "Hardcore">><<set $cfg.contentLevel = 3>><<goto "Content">><</link>>
+		<<if $cfg.contentLevel is 3>><span class="tag">current</span><</if>>
+		<span class="content-desc">The most graphic variants of scenes.</span>
+	</div>
+</div>
+
+<p class="muted">Where no level-3 text exists, level-2 text is shown.</p>
+
+<div class="choices">
+	<<link "Stat-change toasts">>
+		<<set $cfg.showChanges = !$cfg.showChanges>>
+		<<goto "Content">>
+	<</link>>
+	<span class="tag"><<if $cfg.showChanges>>on<<else>>off<</if>></span>
+</div>
+
+<div class="choices">
+	<<link "Restart the story">><<run UI.restart()>><</link>>
+</div>
+
+<div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>
+
+:: Guide
+<h2>Writer's guide</h2>
+<p class="muted">Everything the engine gives you, in one place. Delete or rewrite this passage before shipping. Code below is entity-escaped so it displays instead of running.</p>
+
+<h3>Adding a character</h3>
+<pre>&lt;&lt;run setup.addNPC("seren", { name: "Seren", title: "the Huntress", aff: 0, trust: 0, desire: 0 })>></pre>
+
+<h3>Adding a scene</h3>
+<pre>&lt;&lt;run setup.scene("scene_seren_hunt", {
+	loc: "market",                 &#47;&#47; must match &#36;loc of the location passage
+	title: "Seren's hunt",
+	phases: [0, 1],                &#47;&#47; 0 Morning, 1 Afternoon, 2 Evening, 3 Night
+	weight: 2,                     &#47;&#47; random-pick weight
+	once: "day",                   &#47;&#47; "day" | "game" | omit for repeatable
+	npc: "seren",
+	desc: "Short blurb in the encounter list.",
+	req: function () { return State.variables.npc.seren.aff >= 20; }
+})>>
+
+— passage: scene_seren_hunt —
+&lt;p>...scene prose...&lt;/p>
+&lt;&lt;aff "seren" 5>>
+&lt;&lt;stat "seren" "desire" 3>>
+&lt;&lt;lvl 2>>&lt;p>...explicit variant...&lt;/p>&lt;&lt;/lvl>>
+&lt;&lt;link "◂ Back to camp">>&lt;&lt;goto "Hub">>&lt;&lt;/link>></pre>
+
+<h3>Macros</h3>
+<pre>&lt;&lt;aff "lyra" 5>>                       &#47;&#47; affection change + toast
+&lt;&lt;stat "lyra" "desire" 8>>              &#47;&#47; any stat: aff | trust | desire
+&lt;&lt;lvl 2>>text&lt;&lt;/lvl>>                   &#47;&#47; shown only at content level >= 2
+&lt;&lt;lvl 3>>text&lt;&lt;/lvl>>                   &#47;&#47; hardcore-only text
+&lt;&lt;hud>>                                 &#47;&#47; time / content level / coin bar
+&lt;&lt;encounters>>                          &#47;&#47; list scenes available here
+&lt;&lt;wander>>                              &#47;&#47; jump to a random available scene
+&lt;&lt;advance 1>>                           &#47;&#47; push time forward one phase
+&lt;&lt;rest>>                                &#47;&#47; sleep to next morning
+&lt;&lt;npcCard "lyra">>                      &#47;&#47; character sheet with bars</pre>
+
+<h3>Story variables</h3>
+<pre>&#36;player.coin   &#36;time.day   &#36;time.phase   &#36;loc
+&#36;npc.lyra.aff  &#36;npc.lyra.trust  &#36;npc.lyra.desire  &#36;npc.lyra.stage
+&#36;flags.anything   &#47;&#47; your own story flags
+&#36;seen[id]         &#47;&#47; day a scene was last played (used by `once`)</pre>
+
+<h3>Gating a choice</h3>
+<pre>&lt;&lt;if &#36;npc.lyra.aff gte 60>>
+	&lt;&lt;link "Pull her closer">>&lt;&lt;aff "lyra" 8>>&lt;&lt;goto "scene_lyra_kiss">>&lt;&lt;/link>>
+&lt;&lt;else>>
+	&lt;p class="muted">Not yet. (Affection 60 needed.)&lt;/p>
+&lt;&lt;/if>></pre>
+
+<h3>Gotchas</h3>
+<pre>1. Macros (&lt;&lt;=>>) do NOT evaluate inside HTML attributes. Build the
+   attribute string in JS instead (see setup.barHTML).
+2. A &lt;&lt;link>> body runs later, when clicked. Temporary variables
+   (&#95;var) captured in a &lt;&lt;for>> loop are stale by then — use the
+   two-argument form &lt;&lt;link text passage>> or literal values.
+3. Widgets that wrap content need the container keyword:
+   &lt;&lt;widget "name" container>> ... &lt;&lt;= &#95;contents>> &lt;&lt;/widget>>
+4. Output of a &lt;&lt;link>> body is discarded. Use &lt;&lt;goto>>/&lt;&lt;replace>>
+   or setup.toast() for feedback.
+5. Passages are HTML: write one &lt;p> per paragraph (newlines are not
+   converted to &lt;br>).
+6. Text markup: &#47;&#47;italics&#47;&#47; is active even inside &lt;pre>, and
+   &#36;variable prints its value. In code samples escape them as
+   &amp;#36; and &amp;#47;&amp;#47;.</pre>
+
+<p>SugarCube docs: <code>https://www.motoslave.net/sugarcube/2/docs/</code></p>
+
+<div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>

@@ -1,0 +1,65 @@
+:: StoryInit
+/* ---------- State ---------- */
+<<set $cfg = {
+	contentLevel: 1,
+	showChanges: true
+}>>
+<<set $player = { name: "Wren", coin: 12 }>>
+<<set $time = { day: 1, phase: 0 }>>
+<<set $loc = "camp">>
+<<set $npc = {}>>
+<<set $flags = {}>>
+<<set $seen = {}>>
+
+/* ---------- Cast ----------
+ * aff / trust / desire all run 0..100. Relationship stage is derived from aff.
+ * Add a character: copy a line, change the id, and add a Journal entry in
+ * 04_ui.twee if you want them listed there (Journal auto-lists $npc).
+ */
+<<run setup.addNPC("lyra", {
+	name: "Lyra", title: "the Apothecary",
+	aff: 15, trust: 5, desire: 0,
+	note: "Tends the apothecary on the east row. Sharp-tongued, sleepless, kind in ways she hides."
+})>>
+<<run setup.addNPC("korrin", {
+	name: "Korrin", title: "the Sellsword",
+	aff: 5, trust: 0, desire: 0,
+	note: "Hired blade wintering in Thornhollow. Drills alone in the market yard every morning."
+})>>
+<<run setup.addNPC("mirelle", {
+	name: "Mirelle", title: "Priestess of the Hearth",
+	aff: 0, trust: 10, desire: 0,
+	note: "Keeps the chapel's night vigil. Listens more than she speaks."
+})>>
+
+/* ---------- Scenes ----------
+ * Each entry points at a passage with the SAME NAME as the id.
+ * loc: where it appears. phases: 0 Morning, 1 Afternoon, 2 Evening, 3 Night.
+ * once: "day" = playable once per day; "game" = once per playthrough.
+ */
+<<run setup.scene("scene_lyra_shop", {
+	loc: "apothecary", title: "Visit Lyra's shop", phases: [0, 1, 2],
+	weight: 3, npc: "lyra",
+	desc: "Lavender, copper, and a woman pretending not to be pleased to see you."
+})>>
+<<run setup.scene("scene_lyra_close", {
+	loc: "apothecary", title: "The back room, after hours", phases: [2, 3],
+	weight: 2, npc: "lyra", once: "day",
+	req: function () { return State.variables.npc.lyra.aff >= 40; },
+	desc: "The lamp is low and she hasn't asked you to leave."
+})>>
+<<run setup.scene("scene_korrin_spar", {
+	loc: "market", title: "Watch Korrin drill", phases: [0, 1],
+	weight: 2, npc: "korrin",
+	desc: "A sellsword, a practice post, and an audience he did not ask for."
+})>>
+<<run setup.scene("scene_mirelle_vigil", {
+	loc: "chapel", title: "The night vigil", phases: [3],
+	weight: 1, npc: "mirelle", once: "day",
+	desc: "Candlelight, silence, and a priestess who knows you're there."
+})>>
+<<run setup.scene("scene_camp_fire", {
+	loc: "camp", title: "Sit by the fire", phases: [2, 3],
+	weight: 1, once: "day",
+	desc: "Let the day settle. Think about who you're becoming here."
+})>>
