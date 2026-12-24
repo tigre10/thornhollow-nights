@@ -12,7 +12,7 @@
 <<= setup.bizHero("influencer")>>
 <div class="choices">
 	<<if $biz.influencer>>
-		<<link "Post — 1h · 90⚡">><<bact "post">><</link>>
+		<<link "Post — 1h · 90 energy">><<bact "post">><</link>>
 	<<else>>
 		<<link "Open the channel (free)">><<bact "open_influencer">><</link>>
 	<</if>>
@@ -25,7 +25,7 @@
 <<= setup.bizHero("broker")>>
 <div class="choices">
 	<<if $biz.broker>>
-		<<link "Trade — 1h · 110⚡">><<bact "trade">><</link>>
+		<<link "Trade — 1h · 110 energy">><<bact "trade">><</link>>
 	<<else>>
 		<<link "Buy the seat — $1,500">><<bact "open_broker">><</link>>
 	<</if>>
@@ -38,7 +38,7 @@
 <<= setup.bizHero("agency")>>
 <div class="choices">
 	<<if $biz.agency>>
-		<<link "Casting call — 2h · 160⚡">><<bact "cast">><</link>>
+		<<link "Casting call — 2h · 160 energy">><<bact "cast">><</link>>
 	<<else>>
 		<<link "Open the agency — $25,000">><<bact "open_agency">><</link>>
 	<</if>>
@@ -51,7 +51,7 @@
 <<= setup.bizHero("politician")>>
 <div class="choices">
 	<<if $biz.politician>>
-		<<link "Fundraiser — 2h · 180⚡">><<bact "fund">><</link>>
+		<<link "Fundraiser — 2h · 180 energy">><<bact "fund">><</link>>
 	<<else>>
 		<<link "Run for mayor — $250,000">><<bact "open_politician">><</link>>
 	<</if>>

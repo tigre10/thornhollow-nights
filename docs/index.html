@@ -339,6 +339,57 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	background: #0b0910; border: 1px solid var(--line); border-radius: 4px;
 }
 
+/* ---------- phone (Home) ---------- */
+
+.phone {
+	max-width: 392px; margin: 0 auto; padding: 0 0 .7rem;
+	background: #14101c; border: 1px solid var(--line); border-radius: 26px;
+	box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+	overflow: hidden;
+}
+.phone-top {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: .6rem .95rem .35rem;
+	font-family: system-ui, sans-serif; font-size: .68rem; letter-spacing: .06em; color: var(--muted);
+}
+.phone-bat { color: #7fe3b0; }
+.phone-selfie { position: relative; margin: .1rem .75rem .6rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.phone-selfie img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: center 18%; }
+.selfie-meta {
+	position: absolute; left: 0; right: 0; bottom: 0;
+	padding: 1.6rem .75rem .5rem;
+	background: linear-gradient(180deg, transparent, rgba(10, 8, 14, .94));
+	display: flex; flex-direction: column; gap: .1rem;
+}
+.selfie-label { font-size: 1rem; color: #f3ead9; }
+.selfie-appeal { font-family: system-ui, sans-serif; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.selfie-credit { font-family: system-ui, sans-serif; font-size: .55rem; color: #8f84a3; }
+.phone-notif {
+	margin: 0 .75rem .55rem; padding: .4rem .6rem;
+	font-family: system-ui, sans-serif; font-size: .68rem; color: #d8cdb8;
+	background: rgba(216, 178, 90, .09); border: 1px solid rgba(216, 178, 90, .22); border-radius: 10px;
+}
+#passages a.app.link-internal {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+	margin: 0; padding: .75rem .2rem .6rem; border-radius: 14px; line-height: 1;
+	background: rgba(35, 28, 46, .8); border: 1px solid var(--line);
+	text-decoration: none; color: #e9e1d6;
+}
+#passages a.app.link-internal:hover { border-color: var(--gold); box-shadow: none; background: rgba(216, 178, 90, .1); }
+.app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; padding: 0 .75rem .6rem; }
+.app-ico { line-height: 1; color: #d8cdb8; }
+.ico { width: 22px; height: 22px; display: block; }
+.app-name { font-family: system-ui, sans-serif; font-size: .6rem; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.phone-dock {
+	display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+	margin: 0 .75rem; padding: .45rem .8rem;
+	font-family: system-ui, sans-serif; font-size: .7rem; color: var(--muted);
+	background: rgba(216, 178, 90, .06); border: 1px solid rgba(216, 178, 90, .22); border-radius: 12px;
+}
+.dock-money { color: var(--gold); }
+.dock-fame { color: var(--rose); }
+.phone-actions { max-width: 392px; margin: .9rem auto 0; text-align: center; }
+
 /* ---------- 24h clock & energy ---------- */
 
 .dayclock {
@@ -853,7 +904,6 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	 * ================================================================== */
 
 	setup.art = {
-		home:       { img: "tile_home.jpg",       by: "courtneycuckson", pid: "bleakcrookedwobbegongshark" },
 		gym:        { img: "tile_gym.jpg",        by: "mars_solo",        pid: "opulentearlyamphibian" },
 		library:    { img: "tile_library.jpg",    by: "cassiexjuicy",     pid: "esteemedcorruptroller" },
 		salon:      { img: "tile_salon.jpg",      by: "madamerosalie",    pid: "littlenauticalmoa" },
@@ -1054,10 +1104,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	setup.creditHTML = function (by, pid) {
 		if (!pid) {
 			return '<span class="tile-credit"><a href="' + setup.PACK_URL
-				+ '" target="_blank" rel="noopener noreferrer">🎮 ' + by + '</a></span>';
+				+ '" target="_blank" rel="noopener noreferrer">' + by + ' (itch.io)</a></span>';
 		}
 		return '<span class="tile-credit"><a href="https://www.redgifs.com/watch/' + pid
-			+ '" target="_blank" rel="noopener noreferrer">📷 @' + by + '</a></span>';
+			+ '" target="_blank" rel="noopener noreferrer">@' + by + '</a></span>';
 	};
 
 	setup.banner = function (artKey, cap) {
@@ -1175,6 +1225,102 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		return out;
 	};
 
+	/* ================================================================== *
+	 * You — the portrait on the phone gets better as Appeal climbs
+	 * ================================================================== */
+
+	setup.youTiers = [
+		{ min: 0,  img: "you_1.jpg", label: "Loser",      by: "aj2198", pid: "hotpinklumpymoose" },
+		{ min: 20, img: "you_2.jpg", label: "Getting by", by: "daddynyc158", pid: "darkturquoisesubmissivemayfly" },
+		{ min: 40, img: "you_3.jpg", label: "Sharper",    by: "Apocalyptic World 0.29", pid: null },
+		{ min: 60, img: "you_4.jpg", label: "Rugged",     by: "Apocalyptic World 0.29", pid: null },
+		{ min: 80, img: "you_5.jpg", label: "King",       by: "Apocalyptic World 0.29", pid: null }
+	];
+
+	setup.youArt = function () {
+		var a = setup.appeal(), t = setup.youTiers[0];
+		for (var i = 0; i < setup.youTiers.length; i++) if (a >= setup.youTiers[i].min) t = setup.youTiers[i];
+		return t;
+	};
+
+	/* ================================================================== *
+	 * Phone — the Home screen
+	 * ================================================================== */
+
+	setup.icon = function (name) {
+		var p = {
+			stats: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
+			map: '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+			empire: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+			women: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+			gallery: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/>',
+			clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+			cheats: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+			settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+			guide: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7"/>'
+		};
+		return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[name] || "") + '</svg>';
+	};
+
+	setup.phoneHTML = function () {
+		var v = State.variables, t = v.time, art = setup.youArt(), o = setup.objective();
+		var apps = [
+			["Journal", "stats", "Stats"],
+			["Map", "map", "Map"],
+			["Empire", "empire", "Empire"],
+			["Women", "women", "Women"],
+			["Gallery", "gallery", "Gallery"],
+			["Clock", "clock", "Clock"],
+			["Cheats", "cheats", "Cheats"],
+			["Settings", "settings", "Settings"],
+			["Guide", "guide", "Guide"]
+		];
+		var grid = "";
+		apps.forEach(function (a) {
+			grid += '<a class="app link-internal" data-passage="' + a[0] + '" role="button" tabindex="0">'
+				+ '<span class="app-ico">' + setup.icon(a[1]) + '</span><span class="app-name">' + a[2] + '</span></a>';
+		});
+		return '<div class="phone">'
+			+ '<div class="phone-top">'
+			+ '<span class="phone-clock">' + setup.hhmm(t.hour) + ' · ' + setup.phaseOf(t.hour) + '</span>'
+			+ '<span class="phone-bat">Energy ' + Math.round(v.e) + '</span>'
+			+ '</div>'
+			+ '<div class="phone-selfie">'
+			+ '<img src="media/' + art.img + '" alt="you">'
+			+ '<div class="selfie-meta">'
+			+ '<span class="selfie-label">' + art.label + '</span>'
+			+ '<span class="selfie-appeal">Appeal ' + setup.appeal() + ' · ' + setup.ladder() + '</span>'
+			+ '<span class="selfie-credit">' + (art.pid ? "photo @" + art.by : art.by) + '</span>'
+			+ '</div></div>'
+			+ '<div class="phone-notif">Next: ' + o.t + '</div>'
+			+ '<div class="app-grid">' + grid + '</div>'
+			+ '<div class="phone-dock">'
+			+ '<span class="dock-money">' + setup.money(v.s.money) + '</span>'
+			+ '<span class="dock-fame">★ ' + v.s.fame + '</span>'
+			+ '<span class="dock-day">Day ' + t.day + '</span>'
+			+ '</div></div>';
+	};
+
+	/* ================================================================== *
+	 * Cheats
+	 * ================================================================== */
+
+	setup.cheat = function (id) {
+		var v = State.variables;
+		if (id === "money1") { v.s.money += 1000; return "Cheat: +$1,000."; }
+		if (id === "money100") { v.s.money += 100000; return "Cheat: +$100,000."; }
+		if (id === "stats") {
+			["looks", "strength", "brains", "charisma", "fame"].forEach(function (k) { setup.raise(k, 10); });
+			return "Cheat: Looks, Strength, Intellect, Charisma, Popularity +10.";
+		}
+		if (id === "height") { setup.raise("height", 5); return "Cheat: +5 cm."; }
+		if (id === "energy") { v.e = Math.min(1000, v.e + 500); return "Cheat: +500 energy."; }
+		if (id === "unlock") { setup.bizIds.forEach(function (k) { v.biz[k] = true; }); return "Cheat: all four ventures unlocked."; }
+		if (id === "heat") { setup.girls.forEach(function (g) { setup.girlState(g.id).heat = 100; }); return "Cheat: every woman's interest is 100%."; }
+		if (id === "day") { setup.rest(); return "Cheat: you wake up the next morning."; }
+		return "";
+	};
+
 	// 24-hour clock card: time, phase, day progress bar, energy bar.
 	setup.clockHTML = function () {
 		var v = State.variables, t = v.time;
@@ -1189,7 +1335,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 			+ '<div class="clock-track"><span class="clock-fill" style="width:' + dayPct + '%"></span></div>'
 			+ '<div class="clock-ticks"><span>06</span><span>12</span><span>18</span><span>24</span></div>'
 			+ '<div class="energy-track"><span class="energy-fill" style="width:' + ePct + '%"></span></div>'
-			+ '<div class="energy-label">⚡ ' + Math.round(v.e) + ' / 1000 energy — halves every 4 hours of clock, faster with effort</div>'
+			+ '<div class="energy-label">' + Math.round(v.e) + ' / 1000 energy — halves every 4 hours of clock, faster with effort</div>'
 			+ '</div></div>';
 	};
 
@@ -1199,7 +1345,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 			+ '<span class="mini-item">' + setup.money(v.s.money) + '</span>'
 			+ '<span class="mini-item">Popularity <b>' + v.s.fame + '</b></span>'
 			+ '<span class="mini-item">' + setup.timeLabel() + ' · ' + setup.phaseLabel() + '</span>'
-			+ '<span class="mini-item">⚡ ' + Math.round(v.e) + ' / 1000</span>';
+			+ '<span class="mini-item">Energy ' + Math.round(v.e) + ' / 1000</span>';
 	};
 
 	setup.objectiveHTML = function () {
@@ -1362,7 +1508,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
 		&lt;span class=&quot;hud-level&quot;&gt;★ &lt;&lt;= $s.fame&gt;&gt;&lt;/span&gt;
 		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
-		&lt;span class=&quot;hud-energy&quot;&gt;⚡ &lt;&lt;= Math.round($e)&gt;&gt;&lt;/span&gt;
+		&lt;span class=&quot;hud-energy&quot;&gt;Energy &lt;&lt;= Math.round($e)&gt;&gt;&lt;/span&gt;
 	&lt;/div&gt;
 &lt;&lt;/widget&gt;&gt;
 
@@ -1403,6 +1549,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;&lt;goto _here&gt;&gt;
 &lt;&lt;/widget&gt;&gt;
 
+&lt;&lt;widget &quot;cheat&quot;&gt;&gt;
+	&lt;&lt;set $flash = setup.cheat($args[0])&gt;&gt;
+	&lt;&lt;set _here = State.passage&gt;&gt;
+	&lt;&lt;goto _here&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
 /* ---- Time helpers ---- */
 &lt;&lt;widget &quot;advance&quot;&gt;&gt;
 	&lt;&lt;run setup.advanceTime($args[0] == null ? 1 : $args[0])&gt;&gt;
@@ -1417,7 +1569,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;&lt;link &quot;Your Empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Profile&quot;&gt;&gt;&lt;&lt;goto &quot;Journal&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Gallery&quot;&gt;&gt;&lt;&lt;goto &quot;Gallery&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Content level&quot;&gt;&gt;&lt;&lt;goto &quot;Content&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Settings&quot;&gt;&gt;&lt;&lt;goto &quot;Settings&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Writer&#39;s guide&quot;&gt;&gt;&lt;&lt;goto &quot;Guide&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="PassageHeader" tags="" position="475,100" size="100,100">&lt;&lt;if State.passage isnot &quot;Home&quot; and State.passage isnot &quot;Start&quot;&gt;&gt;
 	&lt;div class=&quot;home-fab&quot;&gt;&lt;&lt;link &quot;⌂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
@@ -1439,22 +1591,22 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;&lt;/for&gt;&gt;
 &lt;/ul&gt;
 
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="Content" tags="" position="725,100" size="100,100">&lt;h2&gt;Content level&lt;/h2&gt;
-&lt;p&gt;How explicit should the intimate scenes be written? Saved with your playthrough.&lt;/p&gt;
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="Settings" tags="" position="725,100" size="100,100">&lt;h2&gt;Settings&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;Phone settings — content level, saves, restart.&lt;/p&gt;
 
 &lt;div class=&quot;content-list&quot;&gt;
 	&lt;div class=&quot;content-option&quot;&gt;
-		&lt;&lt;link &quot;Suggestive&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 1&gt;&gt;&lt;&lt;goto &quot;Content&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Suggestive&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 1&gt;&gt;&lt;&lt;goto &quot;Settings&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 		&lt;&lt;if $cfg.contentLevel is 1&gt;&gt;&lt;span class=&quot;tag&quot;&gt;current&lt;/span&gt;&lt;&lt;/if&gt;&gt;
 		&lt;span class=&quot;content-desc&quot;&gt;Kissing, tension, fade to black.&lt;/span&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;content-option&quot;&gt;
-		&lt;&lt;link &quot;Explicit&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 2&gt;&gt;&lt;&lt;goto &quot;Content&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Explicit&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 2&gt;&gt;&lt;&lt;goto &quot;Settings&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 		&lt;&lt;if $cfg.contentLevel is 2&gt;&gt;&lt;span class=&quot;tag&quot;&gt;current&lt;/span&gt;&lt;&lt;/if&gt;&gt;
 		&lt;span class=&quot;content-desc&quot;&gt;Sex written on the page.&lt;/span&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;content-option&quot;&gt;
-		&lt;&lt;link &quot;Hardcore&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 3&gt;&gt;&lt;&lt;goto &quot;Content&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Hardcore&quot;&gt;&gt;&lt;&lt;set $cfg.contentLevel = 3&gt;&gt;&lt;&lt;goto &quot;Settings&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 		&lt;&lt;if $cfg.contentLevel is 3&gt;&gt;&lt;span class=&quot;tag&quot;&gt;current&lt;/span&gt;&lt;&lt;/if&gt;&gt;
 		&lt;span class=&quot;content-desc&quot;&gt;The most graphic variants of scenes.&lt;/span&gt;
 	&lt;/div&gt;
@@ -1463,10 +1615,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;p class=&quot;muted&quot;&gt;Where no level-3 text exists, level-2 text is shown.&lt;/p&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Open saves&quot;&gt;&gt;&lt;&lt;run UI.saves()&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Restart the story&quot;&gt;&gt;&lt;&lt;run UI.restart()&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="7" name="Guide" tags="" position="850,100" size="100,100">&lt;h2&gt;Writer&#39;s guide&lt;/h2&gt;
+	&lt;&lt;link &quot;◂ Phone&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="7" name="Guide" tags="" position="850,100" size="100,100">&lt;h2&gt;Writer&#39;s guide&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;The whole engine in one page. Rewrite or delete it before shipping.&lt;/p&gt;
 
 &lt;h3&gt;Time &amp;amp; energy&lt;/h3&gt;
@@ -1520,23 +1672,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;p&gt;You get off the train at Thornhollow with a bag, a phone at 6% battery, and $120. The city is old money and neon: glass towers over cobbled side streets, seven figures at the top of the ladder, and nobody at the bottom who is having a good time.&lt;/p&gt;
 &lt;p&gt;Five numbers decide what Thornhollow thinks of you — &lt;b&gt;Looks, Height, Strength, Intellect, Charisma&lt;/b&gt; — plus the two that decide everything else: &lt;b&gt;money&lt;/b&gt; and &lt;b&gt;popularity&lt;/b&gt;. Chased properly, they add up to one thing the women of this city read at a glance: &lt;b&gt;Appeal&lt;/b&gt;.&lt;/p&gt;
 &lt;p&gt;Four ventures will carry you up: the phone in your hand (influencer), the trading floor (broker), a modeling agency with your name on it, and the chair at City Hall. The old witch in the back of the Arcanum sells shortcuts, temporary and permanent.&lt;/p&gt;
-&lt;p class=&quot;muted&quot;&gt;The day runs 06:00 to midnight and starts with 1000 energy — it halves by 10:00 whether you do anything or not. The sidebar keeps your profile, the women, and your empire.&lt;/p&gt;
+&lt;p class=&quot;muted&quot;&gt;The day runs 06:00 to midnight and starts with 1000 energy — it halves by 10:00 whether you do anything or not. Your phone is home base — Stats, Map, Clock, Empire, Women, Gallery, Settings and Cheats are all apps on it.&lt;/p&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;link &quot;Step into the city&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="9" name="Home" tags="" position="1100,100" size="100,100">&lt;&lt;hud&gt;&gt;
-&lt;&lt;= setup.clockHTML()&gt;&gt;
-&lt;&lt;= setup.objectiveHTML()&gt;&gt;
-&lt;&lt;= setup.profileHTML()&gt;&gt;
-
-&lt;&lt;= setup.banner(&quot;home&quot;)&gt;&gt;
-
-&lt;h3&gt;Where the day goes&lt;/h3&gt;
-&lt;&lt;= setup.siteTilesHTML()&gt;&gt;
-
-&lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Your Empire — four ventures&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="9" name="Home" tags="" position="1100,100" size="100,100">&lt;&lt;= setup.phoneHTML()&gt;&gt;
+&lt;div class=&quot;phone-actions&quot;&gt;
 	&lt;&lt;link &quot;Sleep until morning&quot;&gt;&gt;&lt;&lt;rest&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="loc_gig" tags="" position="1225,100" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
@@ -1548,31 +1689,31 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;gym&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Work out — $15 · 1h · 120⚡&quot;&gt;&gt;&lt;&lt;act &quot;gym&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Work out — $15 · 1h · 120 energy&quot;&gt;&gt;&lt;&lt;act &quot;gym&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="loc_library" tags="" position="225,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;library&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Study — free · 1h · 80⚡&quot;&gt;&gt;&lt;&lt;act &quot;library&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Study — free · 1h · 80 energy&quot;&gt;&gt;&lt;&lt;act &quot;library&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="13" name="loc_salon" tags="" position="350,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;salon&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Take the chair — $150 · 1h · 60⚡&quot;&gt;&gt;&lt;&lt;act &quot;salon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take the chair — $150 · 1h · 60 energy&quot;&gt;&gt;&lt;&lt;act &quot;salon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="14" name="loc_cafe" tags="" position="475,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;cafe&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Work the room — $15 · 1h · 70⚡&quot;&gt;&gt;&lt;&lt;act &quot;cafe&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Work the room — $15 · 1h · 70 energy&quot;&gt;&gt;&lt;&lt;act &quot;cafe&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="loc_club" tags="" position="600,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;club&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Be seen — $60 · 1h · 100⚡&quot;&gt;&gt;&lt;&lt;act &quot;club&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Be seen — $60 · 1h · 100 energy&quot;&gt;&gt;&lt;&lt;act &quot;club&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="loc_arcanum" tags="" position="725,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
@@ -1647,7 +1788,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;&lt;= setup.bizHero(&quot;influencer&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.influencer&gt;&gt;
-		&lt;&lt;link &quot;Post — 1h · 90⚡&quot;&gt;&gt;&lt;&lt;bact &quot;post&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Post — 1h · 90 energy&quot;&gt;&gt;&lt;&lt;bact &quot;post&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Open the channel (free)&quot;&gt;&gt;&lt;&lt;bact &quot;open_influencer&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
@@ -1657,7 +1798,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;&lt;= setup.bizHero(&quot;broker&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.broker&gt;&gt;
-		&lt;&lt;link &quot;Trade — 1h · 110⚡&quot;&gt;&gt;&lt;&lt;bact &quot;trade&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Trade — 1h · 110 energy&quot;&gt;&gt;&lt;&lt;bact &quot;trade&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Buy the seat — $1,500&quot;&gt;&gt;&lt;&lt;bact &quot;open_broker&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
@@ -1667,7 +1808,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;&lt;= setup.bizHero(&quot;agency&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.agency&gt;&gt;
-		&lt;&lt;link &quot;Casting call — 2h · 160⚡&quot;&gt;&gt;&lt;&lt;bact &quot;cast&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Casting call — 2h · 160 energy&quot;&gt;&gt;&lt;&lt;bact &quot;cast&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Open the agency — $25,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_agency&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
@@ -1677,7 +1818,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;&lt;= setup.bizHero(&quot;politician&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.politician&gt;&gt;
-		&lt;&lt;link &quot;Fundraiser — 2h · 180⚡&quot;&gt;&gt;&lt;&lt;bact &quot;fund&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Fundraiser — 2h · 180 energy&quot;&gt;&gt;&lt;&lt;bact &quot;fund&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Run for mayor — $250,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_politician&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
@@ -1691,8 +1832,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;div id=&quot;girl-hero&quot;&gt;&lt;&lt;= setup.girlHero($cur)&gt;&gt;&lt;/div&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Talk to her — 1h · 50⚡&quot;&gt;&gt;&lt;&lt;gact $cur &quot;talk&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Take her out — 3h · 140⚡&quot;&gt;&gt;&lt;&lt;gact $cur &quot;date&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Talk to her — 1h · 50 energy&quot;&gt;&gt;&lt;&lt;gact $cur &quot;talk&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take her out — 3h · 140 energy&quot;&gt;&gt;&lt;&lt;gact $cur &quot;date&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Take her home&quot;&gt;&gt;&lt;&lt;goto &quot;bed&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ All women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="36" name="bed" tags="" position="725,475" size="100,100">&lt;&lt;set _g = setup.girl($cur)&gt;&gt;
@@ -1727,7 +1868,32 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;div class=&quot;choices&quot;&gt;
 		&lt;&lt;link &quot;◂ Back to her&quot;&gt;&gt;&lt;&lt;goto _dest&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;/div&gt;
-&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="Gallery" tags="" position="850,475" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
+&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="Map" tags="" position="850,475" size="100,100">&lt;h2&gt;Map of Thornhollow&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;Everything you can do today, from your phone. Each visit costs time and energy — check the Clock app first.&lt;/p&gt;
+
+&lt;&lt;= setup.siteTilesHTML()&gt;&gt;
+
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Phone&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="38" name="Clock" tags="" position="975,475" size="100,100">&lt;h2&gt;Clock&lt;/h2&gt;
+&lt;&lt;hud&gt;&gt;
+&lt;&lt;= setup.clockHTML()&gt;&gt;
+&lt;p class=&quot;muted&quot;&gt;Energy starts at 1000 at 06:00 and halves every 4 hours (500 by 10:00) whatever you do; activity burns it faster. At 0 you sleep. Sleeping resets the day to 06:00 and pays overnight takings.&lt;/p&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Sleep until morning&quot;&gt;&gt;&lt;&lt;rest&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Phone&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="39" name="Cheats" tags="" position="1100,475" size="100,100">&lt;h2&gt;Cheats&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;Sandbox switches. They only touch this playthrough.&lt;/p&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Add $1,000&quot;&gt;&gt;&lt;&lt;cheat &quot;money1&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Add $100,000&quot;&gt;&gt;&lt;&lt;cheat &quot;money100&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;All stats +10&quot;&gt;&gt;&lt;&lt;cheat &quot;stats&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Height +5 cm&quot;&gt;&gt;&lt;&lt;cheat &quot;height&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Top up +500 energy&quot;&gt;&gt;&lt;&lt;cheat &quot;energy&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Unlock all four ventures&quot;&gt;&gt;&lt;&lt;cheat &quot;unlock&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Every woman interested (100%)&quot;&gt;&gt;&lt;&lt;cheat &quot;heat&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Skip to next morning&quot;&gt;&gt;&lt;&lt;cheat &quot;day&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Phone&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="40" name="Gallery" tags="" position="1225,475" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Third-party material: RedGifs finds (images and clips), a set extracted from &lt;a href=&quot;https://apocalyptic-world.itch.io/apocalyptic-world&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;Apocalyptic World 0.29&lt;/a&gt; (the 🎮 items), and six 8-second clips I cut from three long-form RedGifs videos. Every item credits its source under the picture. Tap an image for full size; videos play inline.&lt;/p&gt;
 
 &lt;&lt;= setup.galleryHTML()&gt;&gt;

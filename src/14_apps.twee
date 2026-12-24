@@ -1,0 +1,33 @@
+:: Map
+<h2>Map of Thornhollow</h2>
+<p class="muted">Everything you can do today, from your phone. Each visit costs time and energy — check the Clock app first.</p>
+
+<<= setup.siteTilesHTML()>>
+
+<div class="nav-links"><<link "◂ Phone">><<goto "Home">><</link>></div>
+
+:: Clock
+<h2>Clock</h2>
+<<hud>>
+<<= setup.clockHTML()>>
+<p class="muted">Energy starts at 1000 at 06:00 and halves every 4 hours (500 by 10:00) whatever you do; activity burns it faster. At 0 you sleep. Sleeping resets the day to 06:00 and pays overnight takings.</p>
+<div class="choices">
+	<<link "Sleep until morning">><<rest>><<goto "Home">><</link>>
+	<<link "◂ Phone">><<goto "Home">><</link>>
+</div>
+
+:: Cheats
+<h2>Cheats</h2>
+<p class="muted">Sandbox switches. They only touch this playthrough.</p>
+<<flash>>
+<div class="choices">
+	<<link "Add $1,000">><<cheat "money1">><</link>>
+	<<link "Add $100,000">><<cheat "money100">><</link>>
+	<<link "All stats +10">><<cheat "stats">><</link>>
+	<<link "Height +5 cm">><<cheat "height">><</link>>
+	<<link "Top up +500 energy">><<cheat "energy">><</link>>
+	<<link "Unlock all four ventures">><<cheat "unlock">><</link>>
+	<<link "Every woman interested (100%)">><<cheat "heat">><</link>>
+	<<link "Skip to next morning">><<cheat "day">><</link>>
+	<<link "◂ Phone">><<goto "Home">><</link>>
+</div>

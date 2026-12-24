@@ -6,7 +6,7 @@
 	<<link "Your Empire">><<goto "Empire">><</link>>
 	<<link "Profile">><<goto "Journal">><</link>>
 	<<link "Gallery">><<goto "Gallery">><</link>>
-	<<link "Content level">><<goto "Content">><</link>>
+	<<link "Settings">><<goto "Settings">><</link>>
 	<<link "Writer's guide">><<goto "Guide">><</link>>
 </div>
 
@@ -36,23 +36,23 @@
 
 <div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>
 
-:: Content
-<h2>Content level</h2>
-<p>How explicit should the intimate scenes be written? Saved with your playthrough.</p>
+:: Settings
+<h2>Settings</h2>
+<p class="muted">Phone settings — content level, saves, restart.</p>
 
 <div class="content-list">
 	<div class="content-option">
-		<<link "Suggestive">><<set $cfg.contentLevel = 1>><<goto "Content">><</link>>
+		<<link "Suggestive">><<set $cfg.contentLevel = 1>><<goto "Settings">><</link>>
 		<<if $cfg.contentLevel is 1>><span class="tag">current</span><</if>>
 		<span class="content-desc">Kissing, tension, fade to black.</span>
 	</div>
 	<div class="content-option">
-		<<link "Explicit">><<set $cfg.contentLevel = 2>><<goto "Content">><</link>>
+		<<link "Explicit">><<set $cfg.contentLevel = 2>><<goto "Settings">><</link>>
 		<<if $cfg.contentLevel is 2>><span class="tag">current</span><</if>>
 		<span class="content-desc">Sex written on the page.</span>
 	</div>
 	<div class="content-option">
-		<<link "Hardcore">><<set $cfg.contentLevel = 3>><<goto "Content">><</link>>
+		<<link "Hardcore">><<set $cfg.contentLevel = 3>><<goto "Settings">><</link>>
 		<<if $cfg.contentLevel is 3>><span class="tag">current</span><</if>>
 		<span class="content-desc">The most graphic variants of scenes.</span>
 	</div>
@@ -61,10 +61,10 @@
 <p class="muted">Where no level-3 text exists, level-2 text is shown.</p>
 
 <div class="choices">
+	<<link "Open saves">><<run UI.saves()>><</link>>
 	<<link "Restart the story">><<run UI.restart()>><</link>>
+	<<link "◂ Phone">><<goto "Home">><</link>>
 </div>
-
-<div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>
 
 :: Guide
 <h2>Writer's guide</h2>

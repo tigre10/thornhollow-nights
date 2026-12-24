@@ -12,7 +12,7 @@
 <<flash>>
 <<= setup.siteHero("gym")>>
 <div class="choices">
-	<<link "Work out — $15 · 1h · 120⚡">><<act "gym">><</link>>
+	<<link "Work out — $15 · 1h · 120 energy">><<act "gym">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -21,7 +21,7 @@
 <<flash>>
 <<= setup.siteHero("library")>>
 <div class="choices">
-	<<link "Study — free · 1h · 80⚡">><<act "library">><</link>>
+	<<link "Study — free · 1h · 80 energy">><<act "library">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -30,7 +30,7 @@
 <<flash>>
 <<= setup.siteHero("salon")>>
 <div class="choices">
-	<<link "Take the chair — $150 · 1h · 60⚡">><<act "salon">><</link>>
+	<<link "Take the chair — $150 · 1h · 60 energy">><<act "salon">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -39,7 +39,7 @@
 <<flash>>
 <<= setup.siteHero("cafe")>>
 <div class="choices">
-	<<link "Work the room — $15 · 1h · 70⚡">><<act "cafe">><</link>>
+	<<link "Work the room — $15 · 1h · 70 energy">><<act "cafe">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -48,7 +48,7 @@
 <<flash>>
 <<= setup.siteHero("club")>>
 <div class="choices">
-	<<link "Be seen — $60 · 1h · 100⚡">><<act "club">><</link>>
+	<<link "Be seen — $60 · 1h · 100 energy">><<act "club">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 

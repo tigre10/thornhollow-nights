@@ -234,6 +234,57 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	background: #0b0910; border: 1px solid var(--line); border-radius: 4px;
 }
 
+/* ---------- phone (Home) ---------- */
+
+.phone {
+	max-width: 392px; margin: 0 auto; padding: 0 0 .7rem;
+	background: #14101c; border: 1px solid var(--line); border-radius: 26px;
+	box-shadow: 0 18px 44px rgba(0, 0, 0, .55);
+	overflow: hidden;
+}
+.phone-top {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: .6rem .95rem .35rem;
+	font-family: system-ui, sans-serif; font-size: .68rem; letter-spacing: .06em; color: var(--muted);
+}
+.phone-bat { color: #7fe3b0; }
+.phone-selfie { position: relative; margin: .1rem .75rem .6rem; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.phone-selfie img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: center 18%; }
+.selfie-meta {
+	position: absolute; left: 0; right: 0; bottom: 0;
+	padding: 1.6rem .75rem .5rem;
+	background: linear-gradient(180deg, transparent, rgba(10, 8, 14, .94));
+	display: flex; flex-direction: column; gap: .1rem;
+}
+.selfie-label { font-size: 1rem; color: #f3ead9; }
+.selfie-appeal { font-family: system-ui, sans-serif; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.selfie-credit { font-family: system-ui, sans-serif; font-size: .55rem; color: #8f84a3; }
+.phone-notif {
+	margin: 0 .75rem .55rem; padding: .4rem .6rem;
+	font-family: system-ui, sans-serif; font-size: .68rem; color: #d8cdb8;
+	background: rgba(216, 178, 90, .09); border: 1px solid rgba(216, 178, 90, .22); border-radius: 10px;
+}
+#passages a.app.link-internal {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem;
+	margin: 0; padding: .75rem .2rem .6rem; border-radius: 14px; line-height: 1;
+	background: rgba(35, 28, 46, .8); border: 1px solid var(--line);
+	text-decoration: none; color: #e9e1d6;
+}
+#passages a.app.link-internal:hover { border-color: var(--gold); box-shadow: none; background: rgba(216, 178, 90, .1); }
+.app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; padding: 0 .75rem .6rem; }
+.app-ico { line-height: 1; color: #d8cdb8; }
+.ico { width: 22px; height: 22px; display: block; }
+.app-name { font-family: system-ui, sans-serif; font-size: .6rem; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+.phone-dock {
+	display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+	margin: 0 .75rem; padding: .45rem .8rem;
+	font-family: system-ui, sans-serif; font-size: .7rem; color: var(--muted);
+	background: rgba(216, 178, 90, .06); border: 1px solid rgba(216, 178, 90, .22); border-radius: 12px;
+}
+.dock-money { color: var(--gold); }
+.dock-fame { color: var(--rose); }
+.phone-actions { max-width: 392px; margin: .9rem auto 0; text-align: center; }
+
 /* ---------- 24h clock & energy ---------- */
 
 .dayclock {

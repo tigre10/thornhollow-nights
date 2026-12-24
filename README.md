@@ -24,7 +24,8 @@ cd ~/workspace/nsfw-twine
 | `src/02_init.twee` | New-game state (stats, money, buffs, business flags) |
 | `src/03_widgets.twee` | Macros: `hud`, `lvl`, `flash`, `act`, `bact`, `power`, `gact`, `rest`, `advance` |
 | `src/04_ui.twee` | Sidebar + Home button, Profile/Journal, Content level, Writer's guide |
-| `src/10_hub.twee` | `Start`, `Home` (hub) |
+| `src/10_hub.twee` | `Start`, `Home` (phone) |
+| `src/14_apps.twee` | Phone apps: `Map`, `Clock`, `Cheats` |
 | `src/11_sites.twee` | The six training sites (gym, library, salon, café, club) + the Arcanum (powers) |
 | `src/12_empire.twee` | Empire hub + the four ventures: influencer, broker, agency, City Hall |
 | `src/13_women.twee` | Women roster, girl detail view (`GirlView` + one-line `girl_<id>` passages), `bed` scene |
@@ -37,6 +38,10 @@ cd ~/workspace/nsfw-twine
 
 **Appeal** (0–100) is derived and is what every woman is gated on:
 `0.30·Looks + 0.15·Charisma + 0.10·Strength + 0.10·Intellect + 0.10·height(162→187cm) + 0.10·wealth($1→$1M) + 0.15·Popularity`
+
+**Home = your phone** — a phone-style hub: selfie card (your portrait, which upgrades as Appeal climbs: Loser → Getting by → Sharper → Rugged → King), status bar (time · energy), a "Next:" notification, a 3×3 app grid (Stats, Map, Empire, Women, Gallery, Clock, Cheats, Settings, Guide) and a dock (money · popularity · day). Sleep button under the phone.
+
+**Apps** — `Map` = the 7 site tiles; `Clock` = full clock + energy + sleep; `Stats` = Profile; `Settings` = content level, saves, restart; `Cheats` = sandbox ($1k / $100k, +10 all stats, +5 cm, +500 energy, unlock all ventures, max interest, skip day); `Gallery`; `Empire`; `Women`; `Guide`.
 
 **Clock & energy** — 24-hour clock, day runs 06:00 → 24:00. You start at 06:00 with **1000 energy**; energy burns down with the clock alone (halves every 4 hours → 500 at 10:00, 250 at 14:00) and every activity costs hours + extra energy on top. At 0 energy you have to sleep. `Sleep until morning` resets to 06:00 with 1000 energy, pays overnight takings, and expires buffs. Shown as a clock card on Home and in the HUD.
 

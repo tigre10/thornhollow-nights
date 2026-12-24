@@ -24,7 +24,7 @@
 		<span class="hud-sep">◆</span>
 		<span class="hud-level">★ <<= $s.fame>></span>
 		<span class="hud-sep">◆</span>
-		<span class="hud-energy">⚡ <<= Math.round($e)>></span>
+		<span class="hud-energy">Energy <<= Math.round($e)>></span>
 	</div>
 <</widget>>
 
@@ -61,6 +61,12 @@
 
 <<widget "gact">>
 	<<set $flash = setup.girlAct($args[0], $args[1])>>
+	<<set _here = State.passage>>
+	<<goto _here>>
+<</widget>>
+
+<<widget "cheat">>
+	<<set $flash = setup.cheat($args[0])>>
 	<<set _here = State.passage>>
 	<<goto _here>>
 <</widget>>

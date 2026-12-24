@@ -21,7 +21,6 @@ Several pieces are tagged AI-generated on RedGifs. Replace these or get permissi
 | File | Used for | Creator | Original post |
 |---|---|---|---|
 | `tile_gig.jpg` | The Temp Agency (free money job) | mrdelicious | https://www.redgifs.com/watch/mediumturquoisenimbleaurochs |
-| `tile_home.jpg` | Home banner | courtneycuckson | https://www.redgifs.com/watch/bleakcrookedwobbegongshark |
 | `tile_gym.jpg` | Iron & Oak (gym) | mars_solo | https://www.redgifs.com/watch/opulentearlyamphibian |
 | `tile_library.jpg` | The Reading Room | cassiexjuicy | https://www.redgifs.com/watch/esteemedcorruptroller |
 | `tile_salon.jpg` | Velvet Room (salon) | madamerosalie | https://www.redgifs.com/watch/littlenauticalmoa |
@@ -69,3 +68,13 @@ Art, portraits and clips extracted from the 0.29 build and resized. Same source 
 | `sim_apoc_1.mp4`, `sim_apoc_2.mp4` | candyscaptions | https://www.redgifs.com/watch/devoteddotinglocust |
 | `sim_tent_1.mp4`, `sim_tent_2.mp4` | voice | https://www.redgifs.com/watch/pinkdecisiveacornbarnacle |
 | `sim_bikini_1.mp4`, `sim_bikini_2.mp4` | bestpornhere | https://www.redgifs.com/watch/separatesquarewillet |
+
+## Player portraits (phone selfie, one per Appeal tier)
+
+| File | Tier | Source |
+|---|---|---|
+| `you_1.jpg` | Loser (Appeal 0+) | https://www.redgifs.com/watch/hotpinklumpymoose (aj2198) |
+| `you_2.jpg` | Getting by (20+) | https://www.redgifs.com/watch/darkturquoisesubmissivemayfly (daddynyc158) |
+| `you_3.jpg` | Sharper (40+) | Apocalyptic World 0.29 — https://apocalyptic-world.itch.io/apocalyptic-world |
+| `you_4.jpg` | Rugged (60+) | Apocalyptic World 0.29 |
+| `you_5.jpg` | King (80+) | Apocalyptic World 0.29 |

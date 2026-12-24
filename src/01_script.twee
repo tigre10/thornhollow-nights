@@ -346,7 +346,6 @@
 	 * ================================================================== */
 
 	setup.art = {
-		home:       { img: "tile_home.jpg",       by: "courtneycuckson", pid: "bleakcrookedwobbegongshark" },
 		gym:        { img: "tile_gym.jpg",        by: "mars_solo",        pid: "opulentearlyamphibian" },
 		library:    { img: "tile_library.jpg",    by: "cassiexjuicy",     pid: "esteemedcorruptroller" },
 		salon:      { img: "tile_salon.jpg",      by: "madamerosalie",    pid: "littlenauticalmoa" },
@@ -547,10 +546,10 @@
 	setup.creditHTML = function (by, pid) {
 		if (!pid) {
 			return '<span class="tile-credit"><a href="' + setup.PACK_URL
-				+ '" target="_blank" rel="noopener noreferrer">🎮 ' + by + '</a></span>';
+				+ '" target="_blank" rel="noopener noreferrer">' + by + ' (itch.io)</a></span>';
 		}
 		return '<span class="tile-credit"><a href="https://www.redgifs.com/watch/' + pid
-			+ '" target="_blank" rel="noopener noreferrer">📷 @' + by + '</a></span>';
+			+ '" target="_blank" rel="noopener noreferrer">@' + by + '</a></span>';
 	};
 
 	setup.banner = function (artKey, cap) {
@@ -668,6 +667,102 @@
 		return out;
 	};
 
+	/* ================================================================== *
+	 * You — the portrait on the phone gets better as Appeal climbs
+	 * ================================================================== */
+
+	setup.youTiers = [
+		{ min: 0,  img: "you_1.jpg", label: "Loser",      by: "aj2198", pid: "hotpinklumpymoose" },
+		{ min: 20, img: "you_2.jpg", label: "Getting by", by: "daddynyc158", pid: "darkturquoisesubmissivemayfly" },
+		{ min: 40, img: "you_3.jpg", label: "Sharper",    by: "Apocalyptic World 0.29", pid: null },
+		{ min: 60, img: "you_4.jpg", label: "Rugged",     by: "Apocalyptic World 0.29", pid: null },
+		{ min: 80, img: "you_5.jpg", label: "King",       by: "Apocalyptic World 0.29", pid: null }
+	];
+
+	setup.youArt = function () {
+		var a = setup.appeal(), t = setup.youTiers[0];
+		for (var i = 0; i < setup.youTiers.length; i++) if (a >= setup.youTiers[i].min) t = setup.youTiers[i];
+		return t;
+	};
+
+	/* ================================================================== *
+	 * Phone — the Home screen
+	 * ================================================================== */
+
+	setup.icon = function (name) {
+		var p = {
+			stats: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
+			map: '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+			empire: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+			women: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+			gallery: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 16l-5-5-6 6"/>',
+			clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+			cheats: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/>',
+			settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+			guide: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M8 7h7"/>'
+		};
+		return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (p[name] || "") + '</svg>';
+	};
+
+	setup.phoneHTML = function () {
+		var v = State.variables, t = v.time, art = setup.youArt(), o = setup.objective();
+		var apps = [
+			["Journal", "stats", "Stats"],
+			["Map", "map", "Map"],
+			["Empire", "empire", "Empire"],
+			["Women", "women", "Women"],
+			["Gallery", "gallery", "Gallery"],
+			["Clock", "clock", "Clock"],
+			["Cheats", "cheats", "Cheats"],
+			["Settings", "settings", "Settings"],
+			["Guide", "guide", "Guide"]
+		];
+		var grid = "";
+		apps.forEach(function (a) {
+			grid += '<a class="app link-internal" data-passage="' + a[0] + '" role="button" tabindex="0">'
+				+ '<span class="app-ico">' + setup.icon(a[1]) + '</span><span class="app-name">' + a[2] + '</span></a>';
+		});
+		return '<div class="phone">'
+			+ '<div class="phone-top">'
+			+ '<span class="phone-clock">' + setup.hhmm(t.hour) + ' · ' + setup.phaseOf(t.hour) + '</span>'
+			+ '<span class="phone-bat">Energy ' + Math.round(v.e) + '</span>'
+			+ '</div>'
+			+ '<div class="phone-selfie">'
+			+ '<img src="media/' + art.img + '" alt="you">'
+			+ '<div class="selfie-meta">'
+			+ '<span class="selfie-label">' + art.label + '</span>'
+			+ '<span class="selfie-appeal">Appeal ' + setup.appeal() + ' · ' + setup.ladder() + '</span>'
+			+ '<span class="selfie-credit">' + (art.pid ? "photo @" + art.by : art.by) + '</span>'
+			+ '</div></div>'
+			+ '<div class="phone-notif">Next: ' + o.t + '</div>'
+			+ '<div class="app-grid">' + grid + '</div>'
+			+ '<div class="phone-dock">'
+			+ '<span class="dock-money">' + setup.money(v.s.money) + '</span>'
+			+ '<span class="dock-fame">★ ' + v.s.fame + '</span>'
+			+ '<span class="dock-day">Day ' + t.day + '</span>'
+			+ '</div></div>';
+	};
+
+	/* ================================================================== *
+	 * Cheats
+	 * ================================================================== */
+
+	setup.cheat = function (id) {
+		var v = State.variables;
+		if (id === "money1") { v.s.money += 1000; return "Cheat: +$1,000."; }
+		if (id === "money100") { v.s.money += 100000; return "Cheat: +$100,000."; }
+		if (id === "stats") {
+			["looks", "strength", "brains", "charisma", "fame"].forEach(function (k) { setup.raise(k, 10); });
+			return "Cheat: Looks, Strength, Intellect, Charisma, Popularity +10.";
+		}
+		if (id === "height") { setup.raise("height", 5); return "Cheat: +5 cm."; }
+		if (id === "energy") { v.e = Math.min(1000, v.e + 500); return "Cheat: +500 energy."; }
+		if (id === "unlock") { setup.bizIds.forEach(function (k) { v.biz[k] = true; }); return "Cheat: all four ventures unlocked."; }
+		if (id === "heat") { setup.girls.forEach(function (g) { setup.girlState(g.id).heat = 100; }); return "Cheat: every woman's interest is 100%."; }
+		if (id === "day") { setup.rest(); return "Cheat: you wake up the next morning."; }
+		return "";
+	};
+
 	// 24-hour clock card: time, phase, day progress bar, energy bar.
 	setup.clockHTML = function () {
 		var v = State.variables, t = v.time;
@@ -682,7 +777,7 @@
 			+ '<div class="clock-track"><span class="clock-fill" style="width:' + dayPct + '%"></span></div>'
 			+ '<div class="clock-ticks"><span>06</span><span>12</span><span>18</span><span>24</span></div>'
 			+ '<div class="energy-track"><span class="energy-fill" style="width:' + ePct + '%"></span></div>'
-			+ '<div class="energy-label">⚡ ' + Math.round(v.e) + ' / 1000 energy — halves every 4 hours of clock, faster with effort</div>'
+			+ '<div class="energy-label">' + Math.round(v.e) + ' / 1000 energy — halves every 4 hours of clock, faster with effort</div>'
 			+ '</div></div>';
 	};
 
@@ -692,7 +787,7 @@
 			+ '<span class="mini-item">' + setup.money(v.s.money) + '</span>'
 			+ '<span class="mini-item">Popularity <b>' + v.s.fame + '</b></span>'
 			+ '<span class="mini-item">' + setup.timeLabel() + ' · ' + setup.phaseLabel() + '</span>'
-			+ '<span class="mini-item">⚡ ' + Math.round(v.e) + ' / 1000</span>';
+			+ '<span class="mini-item">Energy ' + Math.round(v.e) + ' / 1000</span>';
 	};
 
 	setup.objectiveHTML = function () {

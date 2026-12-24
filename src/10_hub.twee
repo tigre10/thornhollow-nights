@@ -5,25 +5,14 @@
 <p>You get off the train at Thornhollow with a bag, a phone at 6% battery, and $120. The city is old money and neon: glass towers over cobbled side streets, seven figures at the top of the ladder, and nobody at the bottom who is having a good time.</p>
 <p>Five numbers decide what Thornhollow thinks of you — <b>Looks, Height, Strength, Intellect, Charisma</b> — plus the two that decide everything else: <b>money</b> and <b>popularity</b>. Chased properly, they add up to one thing the women of this city read at a glance: <b>Appeal</b>.</p>
 <p>Four ventures will carry you up: the phone in your hand (influencer), the trading floor (broker), a modeling agency with your name on it, and the chair at City Hall. The old witch in the back of the Arcanum sells shortcuts, temporary and permanent.</p>
-<p class="muted">The day runs 06:00 to midnight and starts with 1000 energy — it halves by 10:00 whether you do anything or not. The sidebar keeps your profile, the women, and your empire.</p>
+<p class="muted">The day runs 06:00 to midnight and starts with 1000 energy — it halves by 10:00 whether you do anything or not. Your phone is home base — Stats, Map, Clock, Empire, Women, Gallery, Settings and Cheats are all apps on it.</p>
 
 <div class="choices">
 	<<link "Step into the city">><<goto "Home">><</link>>
 </div>
 
 :: Home
-<<hud>>
-<<= setup.clockHTML()>>
-<<= setup.objectiveHTML()>>
-<<= setup.profileHTML()>>
-
-<<= setup.banner("home")>>
-
-<h3>Where the day goes</h3>
-<<= setup.siteTilesHTML()>>
-
-<div class="choices">
-	<<link "Your Empire — four ventures">><<goto "Empire">><</link>>
-	<<link "Women">><<goto "Women">><</link>>
+<<= setup.phoneHTML()>>
+<div class="phone-actions">
 	<<link "Sleep until morning">><<rest>><<goto "Home">><</link>>
 </div>
