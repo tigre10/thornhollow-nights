@@ -20,6 +20,7 @@ Several pieces are tagged AI-generated on RedGifs. Replace these or get permissi
 
 | File | Used for | Creator | Original post |
 |---|---|---|---|
+| `tile_gig.jpg` | The Temp Agency (free money job) | mrdelicious | https://www.redgifs.com/watch/mediumturquoisenimbleaurochs |
 | `tile_home.jpg` | Home banner | courtneycuckson | https://www.redgifs.com/watch/bleakcrookedwobbegongshark |
 | `tile_gym.jpg` | Iron & Oak (gym) | mars_solo | https://www.redgifs.com/watch/opulentearlyamphibian |
 | `tile_library.jpg` | The Reading Room | cassiexjuicy | https://www.redgifs.com/watch/esteemedcorruptroller |

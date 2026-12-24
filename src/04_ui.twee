@@ -70,6 +70,9 @@
 <h2>Writer's guide</h2>
 <p class="muted">The whole engine in one page. Rewrite or delete it before shipping.</p>
 
+<h3>Time &amp; energy</h3>
+<p>24-hour clock. The day starts at 06:00 with <b>1000 energy</b>; energy burns down with the clock alone — it halves every 4 hours (500 at 10:00) even if you do nothing — and every activity costs extra energy and hours on top. At 0 energy you sleep. <b>Sleep until morning</b> resets to 06:00, 1000 energy and pays overnight takings.</p>
+
 <h3>Stats &amp; appeal</h3>
 <p>Looks, Strength, Intellect, Charisma and Popularity run 0–100; Height is cm (150–215); money is raw. <b>Appeal</b> is derived: 0.30×Looks + 0.15×Charisma + 0.10×Strength + 0.10×Intellect + 0.10×height(162→187cm) + 0.10×wealth($1→$1M) + 0.15×Popularity. Every woman has an Appeal requirement; meet it and she listens, miss it and she doesn't.</p>
 
@@ -87,7 +90,7 @@
 &#36;biz.influencer &#36;biz.broker &#36;biz.agency &#36;biz.politician
 &#36;buffs (temporary stat buffs, expire with time)
 &#36;girls.mira.heat (0-100) · &#36;girls.mira.laid (bool)
-&#36;time.day &#36;time.phase   &#36;flags.models   &#36;cur (current woman)</pre>
+&#36;time.day &#36;time.hour   &#36;e (energy 0-1000)   &#36;flags.models   &#36;cur (current woman)</pre>
 
 <h3>Adding a woman</h3>
 <p>Add an object to <code>setup.girls</code> in <code>01_script.twee</code> with id, name, tier 1–5, req (Appeal), img, by, pid, where, blurb, optional lock(). Then add a one-line passage:</p>
@@ -96,7 +99,7 @@
 
 <h3>Adding a power</h3>
 <pre>{ id: "newp", name: "Name", kind: "temp" | "perm",
-  effects: { looks: 10 }, phases: 8, cost: 500, desc: "..." }</pre>
+  effects: { looks: 10 }, hours: 12, cost: 500, desc: "..." }</pre>
 <p>…in <code>setup.powers</code>, and one row in <code>loc_arcanum</code> with a buy link.</p>
 
 <h3>Gotchas (verified)</h3>

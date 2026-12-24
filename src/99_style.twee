@@ -227,6 +227,26 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 #ui-bar-toggle, #ui-bar-history a { color: #d8c9b0; }
 
+
+/* ---------- 24h clock & energy ---------- */
+
+.dayclock {
+	display: flex; gap: 1rem; align-items: center;
+	background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+	padding: .7rem .9rem; margin: 0 0 1rem;
+}
+.clock-face { display: flex; flex-direction: column; align-items: center; min-width: 84px; }
+.clock-time { font-size: 1.7rem; color: #f3ead9; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock-phase { font-family: system-ui, sans-serif; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-top: .3rem; }
+.clock-bars { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+.clock-track { position: relative; height: 8px; background: #1e1828; border: 1px solid #33293f; border-radius: 4px; overflow: hidden; }
+.clock-fill { display: block; height: 100%; background: linear-gradient(90deg, #3a2f55, #d8b25a); }
+.clock-ticks { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: .55rem; color: #857a96; letter-spacing: .08em; }
+.energy-track { height: 8px; background: #1e1828; border: 1px solid #33293f; border-radius: 4px; overflow: hidden; }
+.energy-fill { display: block; height: 100%; background: linear-gradient(90deg, #2e7a5a, #7fe3b0); transition: width .2s; }
+.energy-label { font-family: system-ui, sans-serif; font-size: .62rem; color: var(--muted); }
+.hud .hud-energy { color: #7fe3b0; }
+
 /* ---------- rise-to-power UI ---------- */
 
 .home-fab {

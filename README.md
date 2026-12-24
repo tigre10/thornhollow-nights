@@ -38,15 +38,18 @@ cd ~/workspace/nsfw-twine
 **Appeal** (0–100) is derived and is what every woman is gated on:
 `0.30·Looks + 0.15·Charisma + 0.10·Strength + 0.10·Intellect + 0.10·height(162→187cm) + 0.10·wealth($1→$1M) + 0.15·Popularity`
 
-**Time** — 4 phases per day. Each action costs phases (training 1, a date 2, travel 0 — you act from Home). `Sleep until morning` starts the next day and pays overnight takings from owned businesses.
+**Clock & energy** — 24-hour clock, day runs 06:00 → 24:00. You start at 06:00 with **1000 energy**; energy burns down with the clock alone (halves every 4 hours → 500 at 10:00, 250 at 14:00) and every activity costs hours + extra energy on top. At 0 energy you have to sleep. `Sleep until morning` resets to 06:00 with 1000 energy, pays overnight takings, and expires buffs. Shown as a clock card on Home and in the HUD.
 
-**Sites** (1 phase each, cost in $)
-- Iron & Oak (gym): Strength +2, Looks +1 — $15
-- The Reading Room (library): Intellect +2 — free
-- Velvet Room (salon): Looks +3 — $150
-- Café Lune: Charisma +2 — $15
-- Club Nocturne: Popularity +3 — $60
-- The Arcanum: powers, money only, no phase cost
+**Sites** (hours · energy · $)
+- **The Temp Agency** — free money, *nothing but time*: 2h, no fee, no requirement → +$30 and up (half your Strength)
+- Iron & Oak (gym): 1h · 120⚡ → Strength +2, Looks +1 — $15
+- The Reading Room (library): 1h · 80⚡ → Intellect +2 — free
+- Velvet Room (salon): 1h · 60⚡ → Looks +3 — $150
+- Café Lune: 1h · 70⚡ → Charisma +2 — $15
+- Club Nocturne: 1h · 100⚡ → Popularity +3 — $60
+- The Arcanum: powers, money only, no time/energy cost
+
+Other actions: talk 1h · 50⚡, date 3h · 140⚡, bed 2h · 200⚡, post 1h · 90⚡, trade 1h · 110⚡, casting call 2h · 160⚡, fundraiser 2h · 180⚡.
 
 **Powers** — 6 temporary buffs (+15–20 to a stat or +4 cm, lasting 8 phases, $220–$350) and 7 permanent upgrades (+4 to a stat / +3 cm, or bundles like Crown of Presence and the Fae Pact, $1k–$18k). Perms stack forever; temps expire with time (`$buffs` filtered in `setup.expireBuffs`).
 
@@ -103,3 +106,4 @@ and add a one-line passage in `13_women.twee`:
 - `dist/game.html` is self-contained except `media/`; `docs/` is the Pages root (`index.html` + `media/` + `.nojekyll`).
 - Save data is local (SugarCube saves). `Saves`/`Restart` are in the sidebar.
 - Media were picked from RedGifs and downscaled: site tiles 720×960, portraits ≤1400px wide, clips 1–3.5 MB.
+- **Your own uploads** go in `docs/media/own/` (or send them in Telegram) — tiles 720×960, portraits ≤1400px; credited as your own work. See `docs/media/own/README.md`.

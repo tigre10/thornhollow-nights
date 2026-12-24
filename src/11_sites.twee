@@ -1,9 +1,18 @@
+:: loc_gig
+<<hud>>
+<<flash>>
+<<= setup.siteHero("gig")>>
+<div class="choices">
+	<<link "Take a shift — 2h, no cost, no requirement">><<act "gig">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
 :: loc_gym
 <<hud>>
 <<flash>>
 <<= setup.siteHero("gym")>>
 <div class="choices">
-	<<link "Work out — $15, 1 phase">><<act "gym">><</link>>
+	<<link "Work out — $15 · 1h · 120⚡">><<act "gym">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -12,7 +21,7 @@
 <<flash>>
 <<= setup.siteHero("library")>>
 <div class="choices">
-	<<link "Study — free, 1 phase">><<act "library">><</link>>
+	<<link "Study — free · 1h · 80⚡">><<act "library">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -21,7 +30,7 @@
 <<flash>>
 <<= setup.siteHero("salon")>>
 <div class="choices">
-	<<link "Take the chair — $150, 1 phase">><<act "salon">><</link>>
+	<<link "Take the chair — $150 · 1h · 60⚡">><<act "salon">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -30,7 +39,7 @@
 <<flash>>
 <<= setup.siteHero("cafe")>>
 <div class="choices">
-	<<link "Work the room — $15, 1 phase">><<act "cafe">><</link>>
+	<<link "Work the room — $15 · 1h · 70⚡">><<act "cafe">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -39,7 +48,7 @@
 <<flash>>
 <<= setup.siteHero("club")>>
 <div class="choices">
-	<<link "Be seen — $60, 1 phase">><<act "club">><</link>>
+	<<link "Be seen — $60 · 1h · 100⚡">><<act "club">><</link>>
 	<<link "◂ Home">><<goto "Home">><</link>>
 </div>
 
@@ -50,27 +59,27 @@
 <h3>Temporary glamours</h3>
 <div class="power-list">
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Glamour</span><span class="power-eff">+15 Looks</span><span class="power-desc">A borrowed face for two days. Every eye in the room follows it.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Glamour</span><span class="power-eff">+15 Looks</span><span class="power-desc">A borrowed face for two days. Every eye in the room follows it.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$250</span><<link "Buy">><<power "glamour">><</link>></div>
 	</div>
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Silver Tongue</span><span class="power-eff">+15 Charisma</span><span class="power-desc">Your small talk comes out dulcet. They agree before you finish.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Silver Tongue</span><span class="power-eff">+15 Charisma</span><span class="power-desc">Your small talk comes out dulcet. They agree before you finish.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$250</span><<link "Buy">><<power "silver">><</link>></div>
 	</div>
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Titan's Blood</span><span class="power-eff">+20 Strength</span><span class="power-desc">Borrowed muscle. The gym is suddenly too light.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Titan's Blood</span><span class="power-eff">+20 Strength</span><span class="power-desc">Borrowed muscle. The gym is suddenly too light.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$220</span><<link "Buy">><<power "titan">><</link>></div>
 	</div>
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Mindspark</span><span class="power-eff">+15 Intellect</span><span class="power-desc">A candle behind your eyes. Markets look obvious.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Mindspark</span><span class="power-eff">+15 Intellect</span><span class="power-desc">A candle behind your eyes. Markets look obvious.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$260</span><<link "Buy">><<power "mind">><</link>></div>
 	</div>
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Long Shadow</span><span class="power-eff">+4 cm Height</span><span class="power-desc">You stand four centimetres taller for two days.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Long Shadow</span><span class="power-eff">+4 cm Height</span><span class="power-desc">You stand four centimetres taller for two days.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$300</span><<link "Buy">><<power "stretch">><</link>></div>
 	</div>
 	<div class="power-row temp">
-		<div class="power-main"><span class="power-name">Hype</span><span class="power-eff">+12 Popularity</span><span class="power-desc">Whispers find your name for two days.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-main"><span class="power-name">Hype</span><span class="power-eff">+12 Popularity</span><span class="power-desc">Whispers find your name for two days.</span><span class="power-kind">temporary · 12h</span></div>
 		<div class="power-buy"><span class="power-cost">$350</span><<link "Buy">><<power "hype">><</link>></div>
 	</div>
 </div>

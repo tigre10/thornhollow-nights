@@ -5,7 +5,8 @@
 /* Stats. Money is kept raw; everything else is 0-100 except height (cm). */
 <<set $s = { looks: 10, height: 175, strength: 10, brains: 10, charisma: 10, fame: 0, money: 120 }>>
 
-<<set $time = { day: 1, phase: 0 }>>
+<<set $time = { day: 1, hour: 6 }>>
+<<set $e = 1000>>
 <<set $buffs = []>>
 <<set $biz = { influencer: false, broker: false, agency: false, politician: false }>>
 <<set $girls = {}>>

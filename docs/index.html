@@ -332,6 +332,26 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 #ui-bar-toggle, #ui-bar-history a { color: #d8c9b0; }
 
+
+/* ---------- 24h clock & energy ---------- */
+
+.dayclock {
+	display: flex; gap: 1rem; align-items: center;
+	background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+	padding: .7rem .9rem; margin: 0 0 1rem;
+}
+.clock-face { display: flex; flex-direction: column; align-items: center; min-width: 84px; }
+.clock-time { font-size: 1.7rem; color: #f3ead9; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock-phase { font-family: system-ui, sans-serif; font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-top: .3rem; }
+.clock-bars { flex: 1; display: flex; flex-direction: column; gap: .3rem; }
+.clock-track { position: relative; height: 8px; background: #1e1828; border: 1px solid #33293f; border-radius: 4px; overflow: hidden; }
+.clock-fill { display: block; height: 100%; background: linear-gradient(90deg, #3a2f55, #d8b25a); }
+.clock-ticks { display: flex; justify-content: space-between; font-family: system-ui, sans-serif; font-size: .55rem; color: #857a96; letter-spacing: .08em; }
+.energy-track { height: 8px; background: #1e1828; border: 1px solid #33293f; border-radius: 4px; overflow: hidden; }
+.energy-fill { display: block; height: 100%; background: linear-gradient(90deg, #2e7a5a, #7fe3b0); transition: width .2s; }
+.energy-label { font-family: system-ui, sans-serif; font-size: .62rem; color: var(--muted); }
+.hud .hud-energy { color: #7fe3b0; }
+
 /* ---------- rise-to-power UI ---------- */
 
 .home-fab {
@@ -510,28 +530,58 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 	setup.now = function () {
 		var t = State.variables.time;
-		return t.day * 4 + t.phase;
+		return t.day * 24 + t.hour;
+	};
+
+	setup.hhmm = function (h) {
+		h = ((Math.floor(h) % 24) + 24) % 24;
+		return (h < 10 ? "0" : "") + h + ":00";
 	};
 
 	setup.timeLabel = function () {
 		var t = State.variables.time;
-		return "Day " + t.day + " · " + PHASES[t.phase];
+		return "Day " + t.day + " · " + setup.hhmm(t.hour);
 	};
+
+	// Morning 06-12, Afternoon 12-18, Evening 18-22, Night 22-06.
+	setup.phaseOf = function (h) {
+		if (h >= 6 && h < 12) return "Morning";
+		if (h >= 12 && h < 18) return "Afternoon";
+		if (h >= 18 && h < 22) return "Evening";
+		return "Night";
+	};
+
+	setup.phaseLabel = function () { return setup.phaseOf(State.variables.time.hour); };
 
 	setup.expireBuffs = function () {
 		var v = State.variables, now = setup.now();
 		v.buffs = v.buffs.filter(function (b) { return b.until > now; });
 	};
 
-	setup.advanceTime = function (n) {
+	/*
+	 * ENERGY — 1000 at 06:00, halving every 4 hours as the day burns
+	 * (500 at 10:00) whether or not you do anything. Actions cost energy
+	 * on top of that. Sleep sets it back to 1000.
+	 */
+	setup.drainEnergy = function (hours) {
+		if (hours > 0) State.variables.e = State.variables.e * Math.pow(0.5, hours / 4);
+	};
+
+	setup.spendEnergy = function (n) {
+		State.variables.e = Math.max(0, State.variables.e - (n || 0));
+	};
+
+	setup.tired = function (n) {
+		return "Too tired — that needs " + n + " energy and you have " + Math.round(State.variables.e) + ". Sleep until morning.";
+	};
+
+	// Advance the 24h clock; passive energy drain and buff expiry follow time.
+	setup.advanceTime = function (hours) {
 		var t = State.variables.time;
-		n = n == null ? 1 : n;
-		t.phase += n;
-		while (t.phase > 3) {
-			t.phase -= 4;
-			t.day += 1;
-			setup.newDay();
-		}
+		hours = hours == null ? 1 : hours;
+		t.hour += hours;
+		while (t.hour >= 24) { t.hour -= 24; t.day += 1; }
+		setup.drainEnergy(hours);
 		setup.expireBuffs();
 	};
 
@@ -542,10 +592,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (typeof setup.onNewDay === "function") setup.onNewDay();
 	};
 
+	// Sleep to 06:00 tomorrow: clock resets, energy back to 1000, overnight income paid.
 	setup.rest = function () {
 		var t = State.variables.time;
 		t.day += 1;
-		t.phase = 0;
+		t.hour = 6;
+		State.variables.e = 1000;
 		setup.newDay();
 		setup.expireBuffs();
 	};
@@ -635,17 +687,17 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	 * ================================================================== */
 
 	setup.powers = [
-		{ id: "glamour",  name: "Glamour",       kind: "temp", effects: { looks: 15 },    phases: 8, cost: 250,
+		{ id: "glamour",  name: "Glamour",       kind: "temp", effects: { looks: 15 },    hours: 12, cost: 250,
 			desc: "A borrowed face for two days. Every eye in the room follows it." },
-		{ id: "silver",   name: "Silver Tongue", kind: "temp", effects: { charisma: 15 }, phases: 8, cost: 250,
+		{ id: "silver",   name: "Silver Tongue", kind: "temp", effects: { charisma: 15 }, hours: 12, cost: 250,
 			desc: "Your small talk comes out dulcet. They agree before you finish." },
-		{ id: "titan",    name: "Titan's Blood", kind: "temp", effects: { strength: 20 }, phases: 8, cost: 220,
+		{ id: "titan",    name: "Titan's Blood", kind: "temp", effects: { strength: 20 }, hours: 12, cost: 220,
 			desc: "Borrowed muscle. The gym is suddenly too light." },
-		{ id: "mind",     name: "Mindspark",     kind: "temp", effects: { brains: 15 },   phases: 8, cost: 260,
+		{ id: "mind",     name: "Mindspark",     kind: "temp", effects: { brains: 15 },   hours: 12, cost: 260,
 			desc: "A candle behind your eyes. Markets look obvious." },
-		{ id: "stretch",  name: "Long Shadow",   kind: "temp", effects: { height: 4 },    phases: 8, cost: 300,
+		{ id: "stretch",  name: "Long Shadow",   kind: "temp", effects: { height: 4 },    hours: 12, cost: 300,
 			desc: "You stand four centimetres taller for two days." },
-		{ id: "hype",     name: "Hype",          kind: "temp", effects: { fame: 12 },     phases: 8, cost: 350,
+		{ id: "hype",     name: "Hype",          kind: "temp", effects: { fame: 12 },     hours: 12, cost: 350,
 			desc: "Whispers find your name for two days." },
 
 		{ id: "pp_looks",  name: "The Long Look",     kind: "perm", effects: { looks: 4 },    cost: 1400,
@@ -675,10 +727,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (!setup.spend(p.cost)) return "She wants " + setup.money(p.cost) + " — you have " + setup.money(v.s.money) + ".";
 		for (var k in p.effects) {
 			if (p.kind === "perm") setup.raise(k, p.effects[k]);
-			else setup.addBuff(k, p.effects[k], p.phases, p.name);
+			else setup.addBuff(k, p.effects[k], p.hours, p.name);
 		}
 		if (p.kind === "perm") return p.name + " settles into you — for good.";
-		return p.name + " wraps around you for " + p.phases + " phases.";
+		return p.name + " wraps around you for " + p.hours + " hours.";
 	};
 
 	/* ================================================================== *
@@ -737,7 +789,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (action.indexOf("open_") === 0) return setup.openBiz(action.slice(5));
 
 		if (action === "post") {
-			setup.advanceTime(1);
+			if (v.e < 90) return setup.tired(90);
+			setup.advanceTime(1); setup.spendEnergy(90);
 			var gain = 30 + Math.round(v.s.fame * 7);
 			v.s.money += gain;
 			var df = 2 + Math.round(setup.stat("charisma") / 25);
@@ -746,7 +799,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		}
 
 		if (action === "trade") {
-			setup.advanceTime(1);
+			if (v.e < 110) return setup.tired(110);
+			setup.advanceTime(1); setup.spendEnergy(110);
 			var pct = (setup.stat("brains") - 15) / 100 * 0.2;
 			var bad = Math.random() < 0.18;
 			var mult = bad ? -(0.4 + Math.random() * 0.8) : (0.4 + Math.random() * 1.3);
@@ -757,7 +811,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		}
 
 		if (action === "cast") {
-			setup.advanceTime(1);
+			if (v.e < 160) return setup.tired(160);
+			setup.advanceTime(2); setup.spendEnergy(160);
 			v.flags.models = (v.flags.models || 0) + 1;
 			var fee = 700 + 300 * v.flags.models;
 			v.s.money += fee;
@@ -766,7 +821,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		}
 
 		if (action === "fund") {
-			setup.advanceTime(1);
+			if (v.e < 180) return setup.tired(180);
+			setup.advanceTime(2); setup.spendEnergy(180);
 			var take = 6000 + Math.round(setup.stat("fame") * 80);
 			v.s.money += take;
 			v.s.fame = clamp(v.s.fame + 2, 0, 100);
@@ -798,6 +854,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		cafe:       { img: "tile_cafe.jpg",       by: "violetta_bold",    pid: "quietinsubstantialaustraliankelpie" },
 		club:       { img: "tile_club.jpg",       by: "aswm_swpa-4u",     pid: "dapperslatebluecockroach" },
 		arcanum:    { img: "tile_arcanum.jpg",    by: "kawaiikiwikitty",  pid: "uglymeannorthernfurseal" },
+		gig:        { img: "tile_gig.jpg",        by: "mrdelicious",      pid: "mediumturquoisenimbleaurochs" },
 		influencer: { img: "tile_influencer.jpg", by: "clintondeleke",    pid: "giganticmediumseagreencopperhead" },
 		broker:     { img: "tile_broker.jpg",     by: "mspane",           pid: "bigpepperywattlebird" },
 		agency:     { img: "tile_agency.jpg",     by: "lottalikes",       pid: "wiltedidleflatfish" },
@@ -805,12 +862,13 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	};
 
 	setup.sites = [
-		{ id: "gym",     passage: "loc_gym",     art: "gym",     title: "Iron & Oak",       sub: "Strength, Looks · $15", desc: "Chalk, iron, and a mirror that doesn't flatter. A session: <b>Strength +2, Looks +1</b> for $15 and a phase." },
-		{ id: "library", passage: "loc_library", art: "library", title: "The Reading Room", sub: "Intellect · free",      desc: "Quiet, cold, full of things you don't know yet. A session: <b>Intellect +2</b>, free, one phase." },
-		{ id: "salon",   passage: "loc_salon",   art: "salon",   title: "Velvet Room",      sub: "Looks · $150",          desc: "Cut, colour, tailored to the shoulder. An appointment: <b>Looks +3</b> for $150 and a phase." },
-		{ id: "cafe",    passage: "loc_cafe",    art: "cafe",    title: "Café Lune",        sub: "Charisma · $15",        desc: "A room full of strangers to win over. A visit: <b>Charisma +2</b> for $15 and a phase." },
-		{ id: "club",    passage: "loc_club",    art: "club",    title: "Club Nocturne",    sub: "Popularity · $60",      desc: "Be seen, be photographed, be talked about. A night: <b>Popularity +3</b> for $60 and a phase." },
-		{ id: "arcanum", passage: "loc_arcanum", art: "arcanum", title: "The Arcanum",      sub: "Magic · money only",    desc: "An old witch sells what the city pretends not to have: temporary glamours and permanent changes. No phases — money only." }
+		{ id: "gig",     passage: "loc_gig",     art: "gig",     title: "The Temp Agency",  sub: "Cash · 2h, no cost",    desc: "Pallets, a hi-vis vest, a clipboard. <b>+$30 and up</b> (half your Strength on top) for two hours and nothing else. Free money if you have the time." },
+		{ id: "gym",     passage: "loc_gym",     art: "gym",     title: "Iron & Oak",       sub: "Strength, Looks · $15", desc: "Chalk, iron, and a mirror that doesn't flatter. A session: <b>Strength +2, Looks +1</b> for $15, 1 hour, 120 energy." },
+		{ id: "library", passage: "loc_library", art: "library", title: "The Reading Room", sub: "Intellect · free",      desc: "Quiet, cold, full of things you don't know yet. A session: <b>Intellect +2</b>, free, 1 hour, 80 energy." },
+		{ id: "salon",   passage: "loc_salon",   art: "salon",   title: "Velvet Room",      sub: "Looks · $150",          desc: "Cut, colour, tailored to the shoulder. An appointment: <b>Looks +3</b> for $150, 1 hour, 60 energy." },
+		{ id: "cafe",    passage: "loc_cafe",    art: "cafe",    title: "Café Lune",        sub: "Charisma · $15",        desc: "A room full of strangers to win over. A visit: <b>Charisma +2</b> for $15, 1 hour, 120 energy." },
+		{ id: "club",    passage: "loc_club",    art: "club",    title: "Club Nocturne",    sub: "Popularity · $60",      desc: "Be seen, be photographed, be talked about. A night: <b>Popularity +3</b> for $60, 1 hour, 100 energy." },
+		{ id: "arcanum", passage: "loc_arcanum", art: "arcanum", title: "The Arcanum",      sub: "Magic · money only",    desc: "An old witch sells what the city pretends not to have: temporary glamours and permanent changes. No time cost — money only." }
 	];
 
 	setup.site = function (id) {
@@ -819,34 +877,49 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	};
 
 	setup.siteAct = function (id) {
+		var v = State.variables;
+
+		// Free money: costs nothing but the clock (2 hours, no fee, no requirement).
+		if (id === "gig") {
+			setup.advanceTime(2);
+			var pay = 30 + Math.floor(setup.stat("strength") / 2);
+			v.s.money += pay;
+			return "A shift at the temp agency — pallets, a hi-vis vest, a clipboard. <b>+" + setup.money(pay) + "</b>. No fee, no skill, just time.";
+		}
+
 		if (id === "gym") {
-			if (!setup.spend(15)) return "The front desk wants $15 — you have " + setup.money(State.variables.s.money) + ".";
-			setup.advanceTime(1);
+			if (v.e < 120) return setup.tired(120);
+			if (!setup.spend(15)) return "The front desk wants $15 — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(1); setup.spendEnergy(120);
 			setup.raise("strength", 2); setup.raise("looks", 1);
-			return "You take the heavy bar off the rack and put it back down again. <b>Strength +2</b>, <b>Looks +1</b>. (−$15)";
+			return "An hour under the bar. <b>Strength +2</b>, <b>Looks +1</b>. (−$15, −120 energy)";
 		}
 		if (id === "library") {
-			setup.advanceTime(1);
+			if (v.e < 80) return setup.tired(80);
+			setup.advanceTime(1); setup.spendEnergy(80);
 			setup.raise("brains", 2);
-			return "Two hours in the stacks. Some of it sticks. <b>Intellect +2</b>.";
+			return "An hour in the stacks. Some of it sticks. <b>Intellect +2</b>. (−80 energy)";
 		}
 		if (id === "salon") {
-			if (!setup.spend(150)) return "The chair is $150 — you have " + setup.money(State.variables.s.money) + ".";
-			setup.advanceTime(1);
+			if (v.e < 60) return setup.tired(60);
+			if (!setup.spend(150)) return "The chair is $150 — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(1); setup.spendEnergy(60);
 			setup.raise("looks", 3);
-			return "Cut, colour, tailored to the shoulder. <b>Looks +3</b>. (−$150)";
+			return "Cut, colour, tailored to the shoulder. <b>Looks +3</b>. (−$150, −60 energy)";
 		}
 		if (id === "cafe") {
-			if (!setup.spend(15)) return "A flat white is $15 — you have " + setup.money(State.variables.s.money) + ".";
-			setup.advanceTime(1);
+			if (v.e < 70) return setup.tired(70);
+			if (!setup.spend(15)) return "A flat white is $15 — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(1); setup.spendEnergy(70);
 			setup.raise("charisma", 2);
-			return "You work the room like you own it. <b>Charisma +2</b>. (−$15)";
+			return "You work the room like you own it. <b>Charisma +2</b>. (−$15, −70 energy)";
 		}
 		if (id === "club") {
-			if (!setup.spend(60)) return "The bouncer wants $60 — you have " + setup.money(State.variables.s.money) + ".";
-			setup.advanceTime(1);
+			if (v.e < 100) return setup.tired(100);
+			if (!setup.spend(60)) return "The bouncer wants $60 — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(1); setup.spendEnergy(100);
 			setup.raise("fame", 3);
-			return "Seen, photographed, in. <b>Popularity +3</b>. (−$60)";
+			return "Seen, photographed, in. <b>Popularity +3</b>. (−$60, −100 energy)";
 		}
 		return "";
 	};
@@ -894,7 +967,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (lock) return lock;
 
 		if (act === "talk") {
-			setup.advanceTime(1);
+			if (v.e < 50) return setup.tired(50);
+			setup.advanceTime(1); setup.spendEnergy(50);
 			if (appeal < g.req) {
 				st.heat = clamp(st.heat + 2, 0, 100);
 				return g.name + " is polite, but her eyes keep drifting to the door. <b>+2 interest</b> — she wants a man at Appeal " + g.req + " and you're at " + appeal + ".";
@@ -905,9 +979,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		}
 
 		if (act === "date") {
+			if (v.e < 140) return setup.tired(140);
 			var cost = g.tier * 60 + 40;
 			if (!setup.spend(cost)) return "A night out with " + g.name + " runs " + setup.money(cost) + " — you have " + setup.money(v.s.money) + ".";
-			setup.advanceTime(2);
+			setup.advanceTime(3); setup.spendEnergy(140);
 			if (appeal < g.req) {
 				st.heat = clamp(st.heat + 4, 0, 100);
 				return "She spends the evening on her phone. <b>+4 interest</b>, " + setup.money(cost) + " gone — she wants Appeal " + g.req + ".";
@@ -925,7 +1000,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (setup.girlLock(g)) return { ok: false, msg: setup.girlLock(g) };
 		if (setup.appeal() < g.req) return { ok: false, msg: "She smiles at the door. \"Not yet. Come back when you're worth more.\" (Appeal " + g.req + " needed.)" };
 		if (st.heat < 100) return { ok: false, msg: "She slips out of reach — not yet. (Interest 100 needed.)" };
-		setup.advanceTime(1);
+		if (v.e < 200) return { ok: false, msg: setup.tired(200) };
+		setup.advanceTime(2); setup.spendEnergy(200);
 		var first = !st.laid;
 		st.laid = true;
 		var f = g.tier * 3;
@@ -1050,11 +1126,29 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		if (v.buffs.length) {
 			out += '<ul class="buff-list">';
 			v.buffs.forEach(function (b) {
-				out += '<li><b>' + b.label + '</b> +' + b.amount + ' ' + (STAT_LABELS[b.stat] || b.stat) + ' · ' + (b.until - setup.now()) + ' phases left</li>';
+				out += '<li><b>' + b.label + '</b> +' + b.amount + ' ' + (STAT_LABELS[b.stat] || b.stat) + ' · ' + Math.max(0, b.until - setup.now()) + 'h left</li>';
 			});
 			out += '</ul>';
 		}
 		return out;
+	};
+
+	// 24-hour clock card: time, phase, day progress bar, energy bar.
+	setup.clockHTML = function () {
+		var v = State.variables, t = v.time;
+		var dayPct = clamp((t.hour - 6) / 18 * 100, 0, 100);
+		var ePct = clamp(v.e / 1000 * 100, 0, 100);
+		return '<div class="dayclock">'
+			+ '<div class="clock-face">'
+			+ '<span class="clock-time">' + setup.hhmm(t.hour) + '</span>'
+			+ '<span class="clock-phase">' + setup.phaseOf(t.hour) + '</span>'
+			+ '</div>'
+			+ '<div class="clock-bars">'
+			+ '<div class="clock-track"><span class="clock-fill" style="width:' + dayPct + '%"></span></div>'
+			+ '<div class="clock-ticks"><span>06</span><span>12</span><span>18</span><span>24</span></div>'
+			+ '<div class="energy-track"><span class="energy-fill" style="width:' + ePct + '%"></span></div>'
+			+ '<div class="energy-label">⚡ ' + Math.round(v.e) + ' / 1000 energy — halves every 4 hours of clock, faster with effort</div>'
+			+ '</div></div>';
 	};
 
 	setup.miniStatsHTML = function () {
@@ -1062,7 +1156,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		return '<span class="mini-item">Appeal <b>' + setup.appeal() + '</b></span>'
 			+ '<span class="mini-item">' + setup.money(v.s.money) + '</span>'
 			+ '<span class="mini-item">Popularity <b>' + v.s.fame + '</b></span>'
-			+ '<span class="mini-item">' + setup.timeLabel() + '</span>';
+			+ '<span class="mini-item">' + setup.timeLabel() + ' · ' + setup.phaseLabel() + '</span>'
+			+ '<span class="mini-item">⚡ ' + Math.round(v.e) + ' / 1000</span>';
 	};
 
 	setup.objectiveHTML = function () {
@@ -1172,7 +1267,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 /* Stats. Money is kept raw; everything else is 0-100 except height (cm). */
 &lt;&lt;set $s = { looks: 10, height: 175, strength: 10, brains: 10, charisma: 10, fame: 0, money: 120 }&gt;&gt;
 
-&lt;&lt;set $time = { day: 1, phase: 0 }&gt;&gt;
+&lt;&lt;set $time = { day: 1, hour: 6 }&gt;&gt;
+&lt;&lt;set $e = 1000&gt;&gt;
 &lt;&lt;set $buffs = []&gt;&gt;
 &lt;&lt;set $biz = { influencer: false, broker: false, agency: false, politician: false }&gt;&gt;
 &lt;&lt;set $girls = {}&gt;&gt;
@@ -1203,6 +1299,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		&lt;span class=&quot;hud-coin&quot;&gt;&lt;&lt;= setup.money($s.money)&gt;&gt;&lt;/span&gt;
 		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
 		&lt;span class=&quot;hud-level&quot;&gt;★ &lt;&lt;= $s.fame&gt;&gt;&lt;/span&gt;
+		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
+		&lt;span class=&quot;hud-energy&quot;&gt;⚡ &lt;&lt;= Math.round($e)&gt;&gt;&lt;/span&gt;
 	&lt;/div&gt;
 &lt;&lt;/widget&gt;&gt;
 
@@ -1309,6 +1407,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="7" name="Guide" tags="" position="850,100" size="100,100">&lt;h2&gt;Writer&#39;s guide&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;The whole engine in one page. Rewrite or delete it before shipping.&lt;/p&gt;
 
+&lt;h3&gt;Time &amp;amp; energy&lt;/h3&gt;
+&lt;p&gt;24-hour clock. The day starts at 06:00 with &lt;b&gt;1000 energy&lt;/b&gt;; energy burns down with the clock alone — it halves every 4 hours (500 at 10:00) even if you do nothing — and every activity costs extra energy and hours on top. At 0 energy you sleep. &lt;b&gt;Sleep until morning&lt;/b&gt; resets to 06:00, 1000 energy and pays overnight takings.&lt;/p&gt;
+
 &lt;h3&gt;Stats &amp;amp; appeal&lt;/h3&gt;
 &lt;p&gt;Looks, Strength, Intellect, Charisma and Popularity run 0–100; Height is cm (150–215); money is raw. &lt;b&gt;Appeal&lt;/b&gt; is derived: 0.30×Looks + 0.15×Charisma + 0.10×Strength + 0.10×Intellect + 0.10×height(162→187cm) + 0.10×wealth($1→$1M) + 0.15×Popularity. Every woman has an Appeal requirement; meet it and she listens, miss it and she doesn&#39;t.&lt;/p&gt;
 
@@ -1326,7 +1427,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &amp;#36;biz.influencer &amp;#36;biz.broker &amp;#36;biz.agency &amp;#36;biz.politician
 &amp;#36;buffs (temporary stat buffs, expire with time)
 &amp;#36;girls.mira.heat (0-100) · &amp;#36;girls.mira.laid (bool)
-&amp;#36;time.day &amp;#36;time.phase   &amp;#36;flags.models   &amp;#36;cur (current woman)&lt;/pre&gt;
+&amp;#36;time.day &amp;#36;time.hour   &amp;#36;e (energy 0-1000)   &amp;#36;flags.models   &amp;#36;cur (current woman)&lt;/pre&gt;
 
 &lt;h3&gt;Adding a woman&lt;/h3&gt;
 &lt;p&gt;Add an object to &lt;code&gt;setup.girls&lt;/code&gt; in &lt;code&gt;01_script.twee&lt;/code&gt; with id, name, tier 1–5, req (Appeal), img, by, pid, where, blurb, optional lock(). Then add a one-line passage:&lt;/p&gt;
@@ -1335,7 +1436,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 &lt;h3&gt;Adding a power&lt;/h3&gt;
 &lt;pre&gt;{ id: &quot;newp&quot;, name: &quot;Name&quot;, kind: &quot;temp&quot; | &quot;perm&quot;,
-  effects: { looks: 10 }, phases: 8, cost: 500, desc: &quot;...&quot; }&lt;/pre&gt;
+  effects: { looks: 10 }, hours: 12, cost: 500, desc: &quot;...&quot; }&lt;/pre&gt;
 &lt;p&gt;…in &lt;code&gt;setup.powers&lt;/code&gt;, and one row in &lt;code&gt;loc_arcanum&lt;/code&gt; with a buy link.&lt;/p&gt;
 
 &lt;h3&gt;Gotchas (verified)&lt;/h3&gt;
@@ -1357,11 +1458,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;p&gt;You get off the train at Thornhollow with a bag, a phone at 6% battery, and $120. The city is old money and neon: glass towers over cobbled side streets, seven figures at the top of the ladder, and nobody at the bottom who is having a good time.&lt;/p&gt;
 &lt;p&gt;Five numbers decide what Thornhollow thinks of you — &lt;b&gt;Looks, Height, Strength, Intellect, Charisma&lt;/b&gt; — plus the two that decide everything else: &lt;b&gt;money&lt;/b&gt; and &lt;b&gt;popularity&lt;/b&gt;. Chased properly, they add up to one thing the women of this city read at a glance: &lt;b&gt;Appeal&lt;/b&gt;.&lt;/p&gt;
 &lt;p&gt;Four ventures will carry you up: the phone in your hand (influencer), the trading floor (broker), a modeling agency with your name on it, and the chair at City Hall. The old witch in the back of the Arcanum sells shortcuts, temporary and permanent.&lt;/p&gt;
-&lt;p class=&quot;muted&quot;&gt;Four phases a day. Every action has a cost. The sidebar keeps your profile, the women, and your empire.&lt;/p&gt;
+&lt;p class=&quot;muted&quot;&gt;The day runs 06:00 to midnight and starts with 1000 energy — it halves by 10:00 whether you do anything or not. The sidebar keeps your profile, the women, and your empire.&lt;/p&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;link &quot;Step into the city&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;</tw-passagedata><tw-passagedata pid="9" name="Home" tags="" position="1100,100" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;= setup.clockHTML()&gt;&gt;
 &lt;&lt;= setup.objectiveHTML()&gt;&gt;
 &lt;&lt;= setup.profileHTML()&gt;&gt;
 
@@ -1374,63 +1476,69 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;&lt;link &quot;Your Empire — four ventures&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Sleep until morning&quot;&gt;&gt;&lt;&lt;rest&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="loc_gym" tags="" position="1225,100" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="loc_gig" tags="" position="1225,100" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;gig&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Take a shift — 2h, no cost, no requirement&quot;&gt;&gt;&lt;&lt;act &quot;gig&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="11" name="loc_gym" tags="" position="100,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;gym&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Work out — $15, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;gym&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Work out — $15 · 1h · 120⚡&quot;&gt;&gt;&lt;&lt;act &quot;gym&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="11" name="loc_library" tags="" position="100,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="loc_library" tags="" position="225,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;library&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Study — free, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;library&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Study — free · 1h · 80⚡&quot;&gt;&gt;&lt;&lt;act &quot;library&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="loc_salon" tags="" position="225,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="13" name="loc_salon" tags="" position="350,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;salon&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Take the chair — $150, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;salon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take the chair — $150 · 1h · 60⚡&quot;&gt;&gt;&lt;&lt;act &quot;salon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="13" name="loc_cafe" tags="" position="350,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="14" name="loc_cafe" tags="" position="475,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;cafe&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Work the room — $15, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;cafe&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Work the room — $15 · 1h · 70⚡&quot;&gt;&gt;&lt;&lt;act &quot;cafe&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="14" name="loc_club" tags="" position="475,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="loc_club" tags="" position="600,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;club&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Be seen — $60, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;club&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Be seen — $60 · 1h · 100⚡&quot;&gt;&gt;&lt;&lt;act &quot;club&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="loc_arcanum" tags="" position="600,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="loc_arcanum" tags="" position="725,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.siteHero(&quot;arcanum&quot;)&gt;&gt;
 &lt;h3&gt;Temporary glamours&lt;/h3&gt;
 &lt;div class=&quot;power-list&quot;&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Glamour&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Looks&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A borrowed face for two days. Every eye in the room follows it.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Glamour&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Looks&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A borrowed face for two days. Every eye in the room follows it.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$250&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;glamour&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Silver Tongue&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Charisma&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Your small talk comes out dulcet. They agree before you finish.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Silver Tongue&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Charisma&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Your small talk comes out dulcet. They agree before you finish.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$250&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;silver&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Titan&#39;s Blood&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+20 Strength&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Borrowed muscle. The gym is suddenly too light.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Titan&#39;s Blood&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+20 Strength&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Borrowed muscle. The gym is suddenly too light.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$220&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;titan&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Mindspark&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Intellect&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A candle behind your eyes. Markets look obvious.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Mindspark&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Intellect&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A candle behind your eyes. Markets look obvious.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$260&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;mind&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Long Shadow&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 cm Height&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;You stand four centimetres taller for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Long Shadow&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 cm Height&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;You stand four centimetres taller for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$300&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;stretch&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 	&lt;div class=&quot;power-row temp&quot;&gt;
-		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Hype&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+12 Popularity&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Whispers find your name for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Hype&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+12 Popularity&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Whispers find your name for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 12h&lt;/span&gt;&lt;/div&gt;
 		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$350&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;hype&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 &lt;/div&gt;
@@ -1467,65 +1575,65 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="Empire" tags="" position="725,225" size="100,100">&lt;h2&gt;Your empire&lt;/h2&gt;
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="Empire" tags="" position="850,225" size="100,100">&lt;h2&gt;Your empire&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;One venture after another: influencer first, then a seat on the exchange, then a modeling agency, then the mayor&#39;s chair. Each opens the door to the next.&lt;/p&gt;
 
 &lt;&lt;= setup.bizTilesHTML()&gt;&gt;
 
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="biz_influencer" tags="" position="850,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="biz_influencer" tags="" position="975,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.bizHero(&quot;influencer&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.influencer&gt;&gt;
-		&lt;&lt;link &quot;Post — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;post&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Post — 1h · 90⚡&quot;&gt;&gt;&lt;&lt;bact &quot;post&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Open the channel (free)&quot;&gt;&gt;&lt;&lt;bact &quot;open_influencer&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
 	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="biz_broker" tags="" position="975,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="19" name="biz_broker" tags="" position="1100,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.bizHero(&quot;broker&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.broker&gt;&gt;
-		&lt;&lt;link &quot;Trade the desk — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;trade&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Trade — 1h · 110⚡&quot;&gt;&gt;&lt;&lt;bact &quot;trade&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Buy the seat — $1,500&quot;&gt;&gt;&lt;&lt;bact &quot;open_broker&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
 	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="19" name="biz_agency" tags="" position="1100,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="20" name="biz_agency" tags="" position="1225,225" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.bizHero(&quot;agency&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.agency&gt;&gt;
-		&lt;&lt;link &quot;Run a casting call — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;cast&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Casting call — 2h · 160⚡&quot;&gt;&gt;&lt;&lt;bact &quot;cast&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Open the agency — $25,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_agency&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
 	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="20" name="biz_politician" tags="" position="1225,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="21" name="biz_politician" tags="" position="100,350" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;&lt;= setup.bizHero(&quot;politician&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;if $biz.politician&gt;&gt;
-		&lt;&lt;link &quot;Hold a fundraiser — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;fund&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;Fundraiser — 2h · 180⚡&quot;&gt;&gt;&lt;&lt;bact &quot;fund&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;else&gt;&gt;
 		&lt;&lt;link &quot;Run for mayor — $250,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_politician&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
 	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="21" name="Women" tags="" position="100,350" size="100,100">&lt;h2&gt;Women of Thornhollow&lt;/h2&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="22" name="Women" tags="" position="225,350" size="100,100">&lt;h2&gt;Women of Thornhollow&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;The higher your Appeal, the higher they look. Every card says what she wants — and where you stand.&lt;/p&gt;
 
 &lt;&lt;= setup.womenTilesHTML()&gt;&gt;
 
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="22" name="girl_mira" tags="" position="225,350" size="100,100">&lt;&lt;set $cur = &quot;mira&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="girl_tessa" tags="" position="350,350" size="100,100">&lt;&lt;set $cur = &quot;tessa&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="girl_june" tags="" position="475,350" size="100,100">&lt;&lt;set $cur = &quot;june&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="girl_nyx" tags="" position="600,350" size="100,100">&lt;&lt;set $cur = &quot;nyx&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="girl_sable" tags="" position="725,350" size="100,100">&lt;&lt;set $cur = &quot;sable&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="girl_rei" tags="" position="850,350" size="100,100">&lt;&lt;set $cur = &quot;rei&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="girl_isla" tags="" position="975,350" size="100,100">&lt;&lt;set $cur = &quot;isla&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="GirlView" tags="" position="1100,350" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="23" name="girl_mira" tags="" position="350,350" size="100,100">&lt;&lt;set $cur = &quot;mira&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="girl_tessa" tags="" position="475,350" size="100,100">&lt;&lt;set $cur = &quot;tessa&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="girl_june" tags="" position="600,350" size="100,100">&lt;&lt;set $cur = &quot;june&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="girl_nyx" tags="" position="725,350" size="100,100">&lt;&lt;set $cur = &quot;nyx&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="girl_sable" tags="" position="850,350" size="100,100">&lt;&lt;set $cur = &quot;sable&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="girl_rei" tags="" position="975,350" size="100,100">&lt;&lt;set $cur = &quot;rei&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="girl_isla" tags="" position="1100,350" size="100,100">&lt;&lt;set $cur = &quot;isla&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="30" name="GirlView" tags="" position="1225,350" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;div id=&quot;girl-hero&quot;&gt;&lt;&lt;= setup.girlHero($cur)&gt;&gt;&lt;/div&gt;
 &lt;&lt;flash&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Talk to her — 1 phase&quot;&gt;&gt;&lt;&lt;gact $cur &quot;talk&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Take her out — 2 phases&quot;&gt;&gt;&lt;&lt;gact $cur &quot;date&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Talk to her — 1h · 50⚡&quot;&gt;&gt;&lt;&lt;gact $cur &quot;talk&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take her out — 3h · 140⚡&quot;&gt;&gt;&lt;&lt;gact $cur &quot;date&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Take her home&quot;&gt;&gt;&lt;&lt;goto &quot;bed&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;◂ All women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="30" name="bed" tags="" position="1225,350" size="100,100">&lt;&lt;set _g = setup.girl($cur)&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="31" name="bed" tags="" position="100,475" size="100,100">&lt;&lt;set _g = setup.girl($cur)&gt;&gt;
 &lt;&lt;set _dest = &quot;girl_&quot; + $cur&gt;&gt;
 &lt;&lt;set _r = setup.bed($cur)&gt;&gt;
 &lt;&lt;hud&gt;&gt;
@@ -1556,7 +1664,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;div class=&quot;choices&quot;&gt;
 		&lt;&lt;link &quot;◂ Back to her&quot;&gt;&gt;&lt;&lt;goto _dest&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;/div&gt;
-&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="Gallery" tags="" position="100,475" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
+&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="32" name="Gallery" tags="" position="225,475" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Third-party art kept for the vibe board — every item is credited and linked to its creator below the picture. Tap an image for full size; videos play inline (muted by default).&lt;/p&gt;
 
 &lt;&lt;= setup.galleryHTML()&gt;&gt;

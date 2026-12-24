@@ -32,8 +32,8 @@
 <div id="girl-hero"><<= setup.girlHero($cur)>></div>
 <<flash>>
 <div class="choices">
-	<<link "Talk to her — 1 phase">><<gact $cur "talk">><</link>>
-	<<link "Take her out — 2 phases">><<gact $cur "date">><</link>>
+	<<link "Talk to her — 1h · 50⚡">><<gact $cur "talk">><</link>>
+	<<link "Take her out — 3h · 140⚡">><<gact $cur "date">><</link>>
 	<<link "Take her home">><<goto "bed">><</link>>
 	<<link "◂ All women">><<goto "Women">><</link>>
 </div>

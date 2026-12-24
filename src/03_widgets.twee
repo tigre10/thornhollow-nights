@@ -23,6 +23,8 @@
 		<span class="hud-coin"><<= setup.money($s.money)>></span>
 		<span class="hud-sep">◆</span>
 		<span class="hud-level">★ <<= $s.fame>></span>
+		<span class="hud-sep">◆</span>
+		<span class="hud-energy">⚡ <<= Math.round($e)>></span>
 	</div>
 <</widget>>
 
