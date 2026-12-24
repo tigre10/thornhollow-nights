@@ -26,15 +26,35 @@
 		{ type: "vid", file: "dragon_dildo_alt.mp4", poster: "dragon_dildo_alt_poster.jpg", title: "Alt-girl with a dragon", by: "miyatyan", id: "jumbomeagerpigeon" },
 		{ type: "vid", file: "goth_maid.mp4", poster: "goth_maid_poster.jpg", title: "The maid's night off", by: "fallenemoangel", id: "dutifulwigglyleveret" },
 		{ type: "vid", file: "lingerie_bed.mp4", poster: "lingerie_bed_poster.jpg", title: "Polka dots and patience", by: "alicehome", id: "smartroyalbluerhea" },
-		{ type: "vid", file: "pink_hair_shellbed.mp4", poster: "pink_hair_shellbed_poster.jpg", title: "Shell bed", by: "sarah_hollland", id: "pricklyexpertarcticfox" }
+		{ type: "vid", file: "pink_hair_shellbed.mp4", poster: "pink_hair_shellbed_poster.jpg", title: "Shell bed", by: "sarah_hollland", id: "pricklyexpertarcticfox" },
+
+		/* --- from the Apocalyptic World 0.29 pack (itch.io) --- */
+		{ type: "img", file: "pack_blair_cg.jpg", title: "Blair, all yours", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "img", file: "pack_blair_date.jpg", title: "Blair on the rooftop", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "img", file: "bed_eve_1.jpg", title: "Eve, after the shower", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "img", file: "bed_laura_2.jpg", title: "Laura's favour", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "img", file: "bed_octavia_2.jpg", title: "Octavia, in from the docks", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "img", file: "pack_skyline.jpg", title: "Thornhollow, from the roof", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "vid", file: "pack_clip_blair.mp4", poster: "pack_clip_blair_poster.jpg", title: "Blair — morning surprise", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+		{ type: "vid", file: "pack_clip_nightclub.mp4", poster: "pack_clip_nightclub_poster.jpg", title: "Nightclub floor", by: "Apocalyptic World 0.29", url: setup.PACK_URL },
+
+		/* --- similar finds: long-form RedGifs clips cut into 8-second segments --- */
+		{ type: "vid", file: "sim_apoc_1.mp4", poster: "sim_apoc_1_poster.jpg", title: "The last night on earth (1)", by: "candyscaptions", id: "devoteddotinglocust" },
+		{ type: "vid", file: "sim_apoc_2.mp4", poster: "sim_apoc_2_poster.jpg", title: "The last night on earth (2)", by: "candyscaptions", id: "devoteddotinglocust" },
+		{ type: "vid", file: "sim_tent_1.mp4", poster: "sim_tent_1_poster.jpg", title: "Tent, after dark (1)", by: "voice", id: "pinkdecisiveacornbarnacle" },
+		{ type: "vid", file: "sim_tent_2.mp4", poster: "sim_tent_2_poster.jpg", title: "Tent, after dark (2)", by: "voice", id: "pinkdecisiveacornbarnacle" },
+		{ type: "vid", file: "sim_bikini_1.mp4", poster: "sim_bikini_1_poster.jpg", title: "Bikini, poolside (1)", by: "bestpornhere", id: "separatesquarewillet" },
+		{ type: "vid", file: "sim_bikini_2.mp4", poster: "sim_bikini_2_poster.jpg", title: "Bikini, poolside (2)", by: "bestpornhere", id: "separatesquarewillet" }
 	];
 
 	setup.galleryHTML = function () {
 		var out = [];
 		setup.gallery.forEach(function (it) {
-			var page = "https://www.redgifs.com/watch/" + it.id;
-			var credit = '<span class="media-credit">by <a href="' + page + '" target="_blank" rel="noopener noreferrer">@'
-				+ esc(it.by) + '</a> · <a href="' + page + '" target="_blank" rel="noopener noreferrer">source on RedGifs</a></span>';
+			var page = it.url || ("https://www.redgifs.com/watch/" + it.id);
+			var who = it.url ? it.by : ("@" + it.by);
+			var src = it.url ? "on itch.io" : "source on RedGifs";
+			var credit = '<span class="media-credit">by <a href="' + page + '" target="_blank" rel="noopener noreferrer">'
+				+ esc(who) + '</a> · <a href="' + page + '" target="_blank" rel="noopener noreferrer">' + src + '</a></span>';
 			var body;
 			if (it.type === "vid") {
 				body = '<video controls loop muted playsinline preload="metadata" poster="media/' + it.poster + '">'
@@ -52,7 +72,7 @@
 
 :: Gallery
 <h2>Gallery</h2>
-<p class="muted">Third-party art kept for the vibe board — every item is credited and linked to its creator below the picture. Tap an image for full size; videos play inline (muted by default).</p>
+<p class="muted">Third-party material: RedGifs finds (images and clips), a set extracted from <a href="https://apocalyptic-world.itch.io/apocalyptic-world" target="_blank" rel="noopener noreferrer">Apocalyptic World 0.29</a> (the 🎮 items), and six 8-second clips I cut from three long-form RedGifs videos. Every item credits its source under the picture. Tap an image for full size; videos play inline.</p>
 
 <<= setup.galleryHTML()>>
 

@@ -41,3 +41,31 @@ Several pieces are tagged AI-generated on RedGifs. Replace these or get permissi
 | `goth_maid.mp4` | The maid's night off | fallenemoangel | 8s | https://www.redgifs.com/watch/dutifulwigglyleveret |
 | `lingerie_bed.mp4` | Polka dots and patience | alicehome | 17s | https://www.redgifs.com/watch/smartroyalbluerhea |
 | `pink_hair_shellbed.mp4` | Shell bed | sarah_hollland | 8s | https://www.redgifs.com/watch/pricklyexpertarcticfox |
+
+## From Apocalyptic World 0.29 (itch.io)
+
+Game by **apocalyptic-world** — https://apocalyptic-world.itch.io/apocalyptic-world
+Art, portraits and clips extracted from the 0.29 build and resized. Same source credit shown under every item.
+
+| File(s) | Used for |
+|---|---|
+| `pack_blair.jpg` | Blair (portrait) |
+| `pack_eve.jpg` | Eve (portrait) |
+| `pack_laura.jpg` | Laura (portrait) |
+| `pack_isabel.jpg` | Isabel (portrait) |
+| `pack_octavia.jpg` | Octavia (portrait) |
+| `bed_blair_2.jpg`, `bed_blair_3.jpg` | Blair bed art |
+| `bed_eve_1.jpg`, `bed_eve_2.jpg` | Eve bed art |
+| `bed_laura_2.jpg` | Laura bed art |
+| `bed_octavia_2.jpg`, `bed_octavia_3.jpg` | Octavia bed art |
+| `bed_isabel_2.jpg`, `bed_isabel_3.jpg` | Isabel bed art |
+| `pack_blair_cg.jpg`, `pack_blair_date.jpg`, `pack_skyline.jpg` | Gallery |
+| `pack_clip_blair.mp4`, `pack_clip_nightclub.mp4` | Gallery clips (+ posters) |
+
+## Similar finds — long-form RedGifs clips cut into 8s segments
+
+| Clips | Creator | Cut from |
+|---|---|---|
+| `sim_apoc_1.mp4`, `sim_apoc_2.mp4` | candyscaptions | https://www.redgifs.com/watch/devoteddotinglocust |
+| `sim_tent_1.mp4`, `sim_tent_2.mp4` | voice | https://www.redgifs.com/watch/pinkdecisiveacornbarnacle |
+| `sim_bikini_1.mp4`, `sim_bikini_2.mp4` | bestpornhere | https://www.redgifs.com/watch/separatesquarewilleton |

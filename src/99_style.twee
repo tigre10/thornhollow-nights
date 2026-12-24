@@ -228,6 +228,12 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 #ui-bar-toggle, #ui-bar-history a { color: #d8c9b0; }
 
 
+.bed-art { margin: .2rem 0 1rem; }
+.bed-art img {
+	display: block; width: 100%; max-height: 520px; object-fit: contain;
+	background: #0b0910; border: 1px solid var(--line); border-radius: 4px;
+}
+
 /* ---------- 24h clock & energy ---------- */
 
 .dayclock {

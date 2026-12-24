@@ -444,7 +444,28 @@
 			lock: function () { return State.variables.s.fame >= 50 ? null : "Rei doesn't get out of bed for less than 50 popularity."; } },
 		{ id: "isla",  name: "Isla",  tier: 5, req: 84, img: "ice_queen.jpg", by: "gothic_ai", pid: "productivejadeddesertpupfish",
 			where: "City Hall circles", blurb: "Isla Winter. Old money, a seat on every board, and a frost in the voice that makes men chairmen.",
-			lock: function () { return State.variables.biz.politician ? null : "Isla Winter doesn't look at men without a city."; } }
+			lock: function () { return State.variables.biz.politician ? null : "Isla Winter doesn't look at men without a city."; } },
+
+		/* --- art pack: Apocalyptic World 0.29 (apocalyptic-world.itch.io) --- */
+		{ id: "laura", name: "Laura", tier: 3, req: 50, img: "pack_laura.jpg", by: "Apocalyptic World 0.29", pid: null,
+			where: "the reading room", blurb: "Reads the closing pages and doesn't look up. Old-money blonde, sharp as a paper cut.",
+			bed: { 1: "pack_laura.jpg", 2: "bed_laura_2.jpg" } },
+		{ id: "octavia", name: "Octavia", tier: 4, req: 62, img: "pack_octavia.jpg", by: "Apocalyptic World 0.29", pid: null,
+			where: "the docks", blurb: "Runs salvage crews on the waterfront. Says she likes men who own something.",
+			lock: function () { return State.variables.biz.broker ? null : "Octavia keeps company with men who own things."; },
+			bed: { 1: "pack_octavia.jpg", 2: "bed_octavia_2.jpg", 3: "bed_octavia_3.jpg" } },
+		{ id: "eve", name: "Eve", tier: 4, req: 66, img: "pack_eve.jpg", by: "Apocalyptic World 0.29", pid: null,
+			where: "the chapel on Fifth", blurb: "Nun's habit, reading glasses, and a stare that takes your confession apart.",
+			lock: function () { return State.variables.biz.agency ? null : "Eve will only be seen with a man who has an agency."; },
+			bed: { 1: "bed_eve_1.jpg", 2: "bed_eve_2.jpg" } },
+		{ id: "isabel", name: "Isabel", tier: 4, req: 70, img: "pack_isabel.jpg", by: "Apocalyptic World 0.29", pid: null,
+			where: "the club floor", blurb: "Hoop earrings, a tongue between her teeth, and a phone full of better men than you.",
+			lock: function () { return State.variables.s.fame >= 60 ? null : "Isabel only notices men with 60 popularity."; },
+			bed: { 1: "pack_isabel.jpg", 2: "bed_isabel_2.jpg", 3: "bed_isabel_3.jpg" } },
+		{ id: "blair", name: "Blair", tier: 5, req: 88, img: "pack_blair.jpg", by: "Apocalyptic World 0.29", pid: null,
+			where: "City Hall circles", blurb: "The blonde on the posters. Doesn't date men without a city.",
+			lock: function () { return State.variables.biz.politician ? null : "Blair doesn't date men without a city."; },
+			bed: { 1: "pack_blair.jpg", 2: "bed_blair_2.jpg", 3: "bed_blair_3.jpg" } }
 	];
 
 	setup.girl = function (id) {
@@ -494,6 +515,15 @@
 		return "";
 	};
 
+	// Art for the bed scene, by content level (falls back to the portrait).
+	setup.bedArt = function (id) {
+		var g = setup.girl(id);
+		if (!g || !g.bed) return "";
+		var lvl = State.variables.cfg.contentLevel;
+		var f = g.bed[lvl] || g.bed[3] || g.bed[2] || g.bed[1] || g.img;
+		return '<figure class="bed-art"><img src="media/' + f + '" alt=""></figure>';
+	};
+
 	setup.bed = function (id) {
 		var v = State.variables, g = setup.girl(id), st = setup.girlState(id);
 		if (setup.girlLock(g)) return { ok: false, msg: setup.girlLock(g) };
@@ -512,7 +542,13 @@
 	 * HTML builders
 	 * ================================================================== */
 
+	setup.PACK_URL = "https://apocalyptic-world.itch.io/apocalyptic-world";
+
 	setup.creditHTML = function (by, pid) {
+		if (!pid) {
+			return '<span class="tile-credit"><a href="' + setup.PACK_URL
+				+ '" target="_blank" rel="noopener noreferrer">🎮 ' + by + '</a></span>';
+		}
 		return '<span class="tile-credit"><a href="https://www.redgifs.com/watch/' + pid
 			+ '" target="_blank" rel="noopener noreferrer">📷 @' + by + '</a></span>';
 	};

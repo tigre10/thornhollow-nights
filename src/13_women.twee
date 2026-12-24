@@ -27,6 +27,21 @@
 :: girl_isla
 <<set $cur = "isla">><<include "GirlView">>
 
+:: girl_laura
+<<set $cur = "laura">><<include "GirlView">>
+
+:: girl_octavia
+<<set $cur = "octavia">><<include "GirlView">>
+
+:: girl_eve
+<<set $cur = "eve">><<include "GirlView">>
+
+:: girl_isabel
+<<set $cur = "isabel">><<include "GirlView">>
+
+:: girl_blair
+<<set $cur = "blair">><<include "GirlView">>
+
 :: GirlView
 <<hud>>
 <div id="girl-hero"><<= setup.girlHero($cur)>></div>
@@ -46,6 +61,7 @@
 <<if _r.ok>>
 	<h2><<= _g.name>></h2>
 	<p class="muted"><<= setup.TIER_LABELS[_g.tier]>> · <<= _g.where>></p>
+	<<= setup.bedArt($cur)>>
 	<<lvl 1>>
 	<p>She takes your hand at the door and doesn't let go until the bedroom. The lamp stays off; the city does the lighting.</p>
 	<p>Afterwards she lies with her head on your chest and says your name once, quietly, like she is testing whether she means it.</p>

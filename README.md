@@ -4,7 +4,7 @@ Adult **SugarCube 2.37.3** game, compiled with **tweego**. You arrive in Thornho
 
 **Play online:** https://tigre10.github.io/thornhollow-nights/ (GitHub Pages, serves `docs/index.html`)
 
-**Media:** `docs/media/` holds third-party art from RedGifs (site tiles, women, gallery). Every image carries the creator handle + link to the original post in-game and in `docs/media/CREDITS.md`. Replace or get permission before a commercial release.
+**Media:** `docs/media/` holds third-party art from RedGifs, a set extracted from the Ren'Py game **Apocalyptic World 0.29** (apocalyptic-world.itch.io), and six 8-second clips cut from three long-form RedGifs videos (site tiles, women, gallery). Every image carries the creator handle + link to the original post in-game and in `docs/media/CREDITS.md`. Replace or get permission before a commercial release.
 
 ## Build
 
@@ -106,4 +106,6 @@ and add a one-line passage in `13_women.twee`:
 - `dist/game.html` is self-contained except `media/`; `docs/` is the Pages root (`index.html` + `media/` + `.nojekyll`).
 - Save data is local (SugarCube saves). `Saves`/`Restart` are in the sidebar.
 - Media were picked from RedGifs and downscaled: site tiles 720×960, portraits ≤1400px wide, clips 1–3.5 MB.
+- Art from **Apocalyptic World 0.29** (itch.io): 5 new women (Blair, Eve, Laura, Isabel, Octavia) with bed art, gallery stills and 2 clips — credited as 🎮 Apocalyptic World 0.29 under each item.
+- **Similar clips**: long-form RedGifs videos cut into 8s segments (gallery) — credit links point at the original long video.
 - **Your own uploads** go in `docs/media/own/` (or send them in Telegram) — tiles 720×960, portraits ≤1400px; credited as your own work. See `docs/media/own/README.md`.
