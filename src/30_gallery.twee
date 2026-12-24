@@ -1,0 +1,61 @@
+:: Gallery data [script]
+/*
+ * GALLERY
+ * Media lives in docs/media/ (served by GitHub Pages at media/<file>).
+ * Every item is third-party work: keep the creator handle + source link.
+ * Add an item: { type: "img"|"vid", file, title, by, id, poster? }
+ *   id = the RedGifs id -> https://www.redgifs.com/watch/<id>
+ */
+(function () {
+	"use strict";
+
+	function esc(s) {
+		return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+	}
+
+	setup.gallery = [
+		{ type: "img", file: "nymph_sunset.jpg", title: "The wood keeps its secrets", by: "formissfoxx", id: "extrasmalldifferentneontetra" },
+		{ type: "img", file: "elf_fantasy_bedroom.jpg", title: "Fae-blooded, by lamp-light", by: "formissfoxx", id: "adolescentstrongbrant" },
+		{ type: "img", file: "fantasy_3d.jpg", title: "The fae queen's chamber", by: "wongkex", id: "distinctearnestgrasshopper" },
+		{ type: "img", file: "ice_queen.jpg", title: "Winter court", by: "gothic_ai", id: "productivejadeddesertpupfish" },
+		{ type: "img", file: "gold_jewelry.jpg", title: "Gold for the priestess", by: "morenamitch", id: "mintcreamthunderoushatchetfish" },
+		{ type: "img", file: "pinup_flower.jpg", title: "A flower in her hair", by: "michellemidnight", id: "forestgreenmediocregrassspider" },
+		{ type: "img", file: "field_sunset.jpg", title: "Summer field", by: "onyxt", id: "prizeultimateicterinewarbler" },
+
+		{ type: "vid", file: "dragon_dildo_alt.mp4", poster: "dragon_dildo_alt_poster.jpg", title: "Alt-girl with a dragon", by: "miyatyan", id: "jumbomeagerpigeon" },
+		{ type: "vid", file: "goth_maid.mp4", poster: "goth_maid_poster.jpg", title: "The maid's night off", by: "fallenemoangel", id: "dutifulwigglyleveret" },
+		{ type: "vid", file: "lingerie_bed.mp4", poster: "lingerie_bed_poster.jpg", title: "Polka dots and patience", by: "alicehome", id: "smartroyalbluerhea" },
+		{ type: "vid", file: "pink_hair_shellbed.mp4", poster: "pink_hair_shellbed_poster.jpg", title: "Shell bed", by: "sarah_hollland", id: "pricklyexpertarcticfox" }
+	];
+
+	setup.galleryHTML = function () {
+		var out = [];
+		setup.gallery.forEach(function (it) {
+			var page = "https://www.redgifs.com/watch/" + it.id;
+			var credit = '<span class="media-credit">by <a href="' + page + '" target="_blank" rel="noopener noreferrer">@'
+				+ esc(it.by) + '</a> · <a href="' + page + '" target="_blank" rel="noopener noreferrer">source on RedGifs</a></span>';
+			var body;
+			if (it.type === "vid") {
+				body = '<video controls loop muted playsinline preload="metadata" poster="media/' + it.poster + '">'
+					+ '<source src="media/' + it.file + '" type="video/mp4"></video>';
+			} else {
+				body = '<a class="media-link" href="media/' + it.file + '" target="_blank" rel="noopener noreferrer">'
+					+ '<img loading="lazy" src="media/' + it.file + '" alt="' + esc(it.title) + '"></a>';
+			}
+			out.push('<figure class="media-card">' + body
+				+ '<figcaption><span class="media-title">' + esc(it.title) + '</span>' + credit + '</figcaption></figure>');
+		});
+		return '<div class="gallery">' + out.join("") + '</div>';
+	};
+})();
+
+:: Gallery
+<h2>Gallery</h2>
+<p class="muted">Third-party art kept for the vibe board — every item is credited and linked to its creator below the picture. Tap an image for full size; videos play inline (muted by default).</p>
+
+<<= setup.galleryHTML()>>
+
+<p class="muted small">All media remains the property of its creators. Credits link to the original RedGifs post; several pieces are AI-generated. Replace or get permission before any commercial release.</p>
+
+<div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>

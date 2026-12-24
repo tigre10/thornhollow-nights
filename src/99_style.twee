@@ -146,6 +146,52 @@ a { color: var(--gold); }
 	border: 1px solid rgba(210, 100, 138, .4); border-radius: 2px; padding: .05em .4em;
 }
 
+/* ---------- gallery ---------- */
+
+.gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	align-items: start;
+	gap: 1rem;
+	margin: 1.4rem 0;
+}
+.media-card {
+	margin: 0;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+.media-card .media-link { display: block; line-height: 0; }
+.media-card img,
+.media-card video {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+	background: #0b0910;
+}
+.media-card video { aspect-ratio: 9 / 16; }
+.media-card figcaption {
+	padding: .55rem .7rem .65rem;
+	display: flex;
+	flex-direction: column;
+	gap: .2rem;
+}
+.media-title { font-size: .88rem; color: #f0e6d2; font-style: italic; }
+.media-credit {
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: .66rem;
+	letter-spacing: .04em;
+	color: var(--muted);
+}
+.media-credit a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted rgba(216, 178, 90, .45); }
+.media-credit a:hover { color: #fff3d0; border-bottom-style: solid; }
+.small { font-size: .78rem; }
+
 /* ---------- code blocks in the guide ---------- */
 
 pre {

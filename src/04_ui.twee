@@ -2,6 +2,7 @@
 <<hud>>
 <div class="side-nav">
 	<<link "Journal">><<goto "Journal">><</link>>
+	<<link "Gallery">><<goto "Gallery">><</link>>
 	<<link "Content level">><<goto "Content">><</link>>
 	<<link "Writer's guide">><<goto "Guide">><</link>>
 </div>

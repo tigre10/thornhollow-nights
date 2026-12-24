@@ -5,6 +5,8 @@ Engine is done; the story is placeholder prose you replace.
 
 **Play online:** https://tigre10.github.io/thornhollow-nights/ (GitHub Pages, serves `docs/index.html`)
 
+**Gallery:** 7 images + 4 clips in `docs/media/` — third-party work from RedGifs. Every item has the creator handle + link to the original post under it in-game (`Gallery` page) and in `docs/media/CREDITS.md`. Replace or get permission before a commercial release.
+
 ## Build
 
 ```bash
@@ -74,3 +76,17 @@ New location: add a passage, copy a `loc_market` block, set `$loc = "yourid"`, a
 - Single HTML file — no server needed. For itch.io: zip `dist/game.html` (rename to `index.html` and zip it) and mark it HTML5.
 - Save data is local (browser localStorage/IndexedDB via SugarCube). Add `Config.saves.maxSlotSaves` or autosave in `01_script.twee` if you want autosave.
 - Placeholder art: add images with the SugarCube `[img[path]]` syntax inside passages, and drop `<<bg "img.jpg">>` style CSS when you're ready.
+
+## Adding media to the gallery
+
+1. Drop the file in `docs/media/` and a poster jpg next to it for videos (`<name>_poster.jpg`).
+2. Add an entry to `setup.gallery` in `src/30_gallery.twee`:
+
+```js
+{ type: "img", file: "my_pic.jpg", title: "Caption", by: "creator", id: "redgifs-post-id" }
+{ type: "vid", file: "my_clip.mp4", poster: "my_clip_poster.jpg", title: "Caption", by: "creator", id: "redgifs-post-id" }
+```
+
+`id` builds the source link `https://www.redgifs.com/watch/<id>` that sits under the item. `./build.sh` copies `docs/media/` to `dist/media/` so the local `dist/game.html` works too.
+
+Gallery assets are referenced relatively (`media/…`), so the same build works at a Pages subpath and locally.

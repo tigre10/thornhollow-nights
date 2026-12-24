@@ -13,4 +13,10 @@ mkdir -p dist docs
 cp dist/game.html docs/index.html
 touch docs/.nojekyll
 
+# keep the local build's media in sync with docs/media (Pages serves docs/media)
+if [ -d docs/media ]; then
+	rm -rf dist/media
+	cp -r docs/media dist/media
+fi
+
 echo "Built dist/game.html ($(wc -c < dist/game.html) bytes) and docs/index.html"
