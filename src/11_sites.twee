@@ -1,0 +1,110 @@
+:: loc_gym
+<<hud>>
+<<flash>>
+<<= setup.siteHero("gym")>>
+<div class="choices">
+	<<link "Work out — $15, 1 phase">><<act "gym">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
+:: loc_library
+<<hud>>
+<<flash>>
+<<= setup.siteHero("library")>>
+<div class="choices">
+	<<link "Study — free, 1 phase">><<act "library">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
+:: loc_salon
+<<hud>>
+<<flash>>
+<<= setup.siteHero("salon")>>
+<div class="choices">
+	<<link "Take the chair — $150, 1 phase">><<act "salon">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
+:: loc_cafe
+<<hud>>
+<<flash>>
+<<= setup.siteHero("cafe")>>
+<div class="choices">
+	<<link "Work the room — $15, 1 phase">><<act "cafe">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
+:: loc_club
+<<hud>>
+<<flash>>
+<<= setup.siteHero("club")>>
+<div class="choices">
+	<<link "Be seen — $60, 1 phase">><<act "club">><</link>>
+	<<link "◂ Home">><<goto "Home">><</link>>
+</div>
+
+:: loc_arcanum
+<<hud>>
+<<flash>>
+<<= setup.siteHero("arcanum")>>
+<h3>Temporary glamours</h3>
+<div class="power-list">
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Glamour</span><span class="power-eff">+15 Looks</span><span class="power-desc">A borrowed face for two days. Every eye in the room follows it.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$250</span><<link "Buy">><<power "glamour">><</link>></div>
+	</div>
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Silver Tongue</span><span class="power-eff">+15 Charisma</span><span class="power-desc">Your small talk comes out dulcet. They agree before you finish.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$250</span><<link "Buy">><<power "silver">><</link>></div>
+	</div>
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Titan's Blood</span><span class="power-eff">+20 Strength</span><span class="power-desc">Borrowed muscle. The gym is suddenly too light.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$220</span><<link "Buy">><<power "titan">><</link>></div>
+	</div>
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Mindspark</span><span class="power-eff">+15 Intellect</span><span class="power-desc">A candle behind your eyes. Markets look obvious.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$260</span><<link "Buy">><<power "mind">><</link>></div>
+	</div>
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Long Shadow</span><span class="power-eff">+4 cm Height</span><span class="power-desc">You stand four centimetres taller for two days.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$300</span><<link "Buy">><<power "stretch">><</link>></div>
+	</div>
+	<div class="power-row temp">
+		<div class="power-main"><span class="power-name">Hype</span><span class="power-eff">+12 Popularity</span><span class="power-desc">Whispers find your name for two days.</span><span class="power-kind">temporary · 8 phases</span></div>
+		<div class="power-buy"><span class="power-cost">$350</span><<link "Buy">><<power "hype">><</link>></div>
+	</div>
+</div>
+
+<h3>Permanent workings</h3>
+<div class="power-list">
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">The Long Look</span><span class="power-eff">+4 Looks</span><span class="power-desc">The bone structure of a better man.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$1,400</span><<link "Buy">><<power "pp_looks">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">Iron Will</span><span class="power-eff">+4 Strength</span><span class="power-desc">Muscles remember.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$1,000</span><<link "Buy">><<power "pp_strong">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">Candle of Clarity</span><span class="power-eff">+4 Intellect</span><span class="power-desc">A clearer head than you were born with.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$1,200</span><<link "Buy">><<power "pp_brains">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">Golden Voice</span><span class="power-eff">+4 Charisma</span><span class="power-desc">People lean in now.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$1,400</span><<link "Buy">><<power "pp_cha">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">Elixir of Height</span><span class="power-eff">+3 cm Height</span><span class="power-desc">Three more centimetres.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$1,200</span><<link "Buy">><<power "pp_height">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">Crown of Presence</span><span class="power-eff">+5 Charisma · +5 Popularity</span><span class="power-desc">Rooms stand up when you enter.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$6,000</span><<link "Buy">><<power "crown">><</link>></div>
+	</div>
+	<div class="power-row perm">
+		<div class="power-main"><span class="power-name">The Fae Pact</span><span class="power-eff">+6 Looks · +6 Charisma · +6 Intellect · +3 cm</span><span class="power-desc">Everything at once — the old witch's last favour.</span><span class="power-kind">permanent</span></div>
+		<div class="power-buy"><span class="power-cost">$18k</span><<link "Buy">><<power "pact">><</link>></div>
+	</div>
+</div>
+
+<div class="nav-links"><<link "◂ Home">><<goto "Home">><</link>></div>

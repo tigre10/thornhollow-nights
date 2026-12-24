@@ -1,30 +1,44 @@
 :: StoryCaption
 <<hud>>
 <div class="side-nav">
-	<<link "Journal">><<goto "Journal">><</link>>
+	<<link "⌂ Home">><<goto "Home">><</link>>
+	<<link "Women">><<goto "Women">><</link>>
+	<<link "Your Empire">><<goto "Empire">><</link>>
+	<<link "Profile">><<goto "Journal">><</link>>
 	<<link "Gallery">><<goto "Gallery">><</link>>
 	<<link "Content level">><<goto "Content">><</link>>
 	<<link "Writer's guide">><<goto "Guide">><</link>>
 </div>
 
 :: PassageHeader
-<<run setup.onPassage()>>
+<<if State.passage isnot "Home" and State.passage isnot "Start">>
+	<div class="home-fab"><<link "⌂ Home">><<goto "Home">><</link>></div>
+<</if>>
 
 :: Journal
-<h2>Journal</h2>
-<p class="muted">Who is in your orbit, and where you stand with them.</p>
+<h2>Profile</h2>
+<<= setup.profileHTML()>>
 
-<<for _id range Object.keys($npc)>>
-	<<npcCard _id>>
-<</for>>
+<h3>Holdings</h3>
+<ul class="holdings">
+	<<for _id range setup.bizIds>>
+		<<set _b = setup.biz[_id]>>
+		<li><b><<= _b.name>></b> — <<if $biz[_id]>>owned <<else>>locked (needs <<= _b.reqText>>)<</if>></li>
+	<</for>>
+</ul>
 
-<p class="muted">Stages unlock at Affection 0 Stranger · 20 Acquaintance · 40 Friend · 60 Close · 80 Lover.</p>
+<h3>Women</h3>
+<ul class="holdings">
+	<<for _g range setup.girls>>
+		<li><b><<= _g.name>></b> — <<= setup.TIER_LABELS[_g.tier]>> · wants Appeal <<= _g.req>> · interest <<= setup.girlState(_g.id).heat>>%<<if setup.girlState(_g.id).laid>> · ♥ yours<</if>></li>
+	<</for>>
+</ul>
 
 <div class="nav-links"><<link "◂ Back">><<run Engine.backward()>><</link>></div>
 
 :: Content
 <h2>Content level</h2>
-<p>How explicit should intimate scenes be written? This is saved with your playthrough.</p>
+<p>How explicit should the intimate scenes be written? Saved with your playthrough.</p>
 
 <div class="content-list">
 	<div class="content-option">
@@ -47,14 +61,6 @@
 <p class="muted">Where no level-3 text exists, level-2 text is shown.</p>
 
 <div class="choices">
-	<<link "Stat-change toasts">>
-		<<set $cfg.showChanges = !$cfg.showChanges>>
-		<<goto "Content">>
-	<</link>>
-	<span class="tag"><<if $cfg.showChanges>>on<<else>>off<</if>></span>
-</div>
-
-<div class="choices">
 	<<link "Restart the story">><<run UI.restart()>><</link>>
 </div>
 
@@ -62,70 +68,47 @@
 
 :: Guide
 <h2>Writer's guide</h2>
-<p class="muted">Everything the engine gives you, in one place. Delete or rewrite this passage before shipping. Code below is entity-escaped so it displays instead of running.</p>
+<p class="muted">The whole engine in one page. Rewrite or delete it before shipping.</p>
 
-<h3>Adding a character</h3>
-<pre>&lt;&lt;run setup.addNPC("seren", { name: "Seren", title: "the Huntress", aff: 0, trust: 0, desire: 0 })>></pre>
-
-<h3>Adding a scene</h3>
-<pre>&lt;&lt;run setup.scene("scene_seren_hunt", {
-	loc: "market",                 &#47;&#47; must match &#36;loc of the location passage
-	title: "Seren's hunt",
-	phases: [0, 1],                &#47;&#47; 0 Morning, 1 Afternoon, 2 Evening, 3 Night
-	weight: 2,                     &#47;&#47; random-pick weight
-	once: "day",                   &#47;&#47; "day" | "game" | omit for repeatable
-	npc: "seren",
-	desc: "Short blurb in the encounter list.",
-	req: function () { return State.variables.npc.seren.aff >= 20; }
-})>>
-
-— passage: scene_seren_hunt —
-&lt;p>...scene prose...&lt;/p>
-&lt;&lt;aff "seren" 5>>
-&lt;&lt;stat "seren" "desire" 3>>
-&lt;&lt;lvl 2>>&lt;p>...explicit variant...&lt;/p>&lt;&lt;/lvl>>
-&lt;&lt;link "◂ Back to camp">>&lt;&lt;goto "Hub">>&lt;&lt;/link>></pre>
+<h3>Stats &amp; appeal</h3>
+<p>Looks, Strength, Intellect, Charisma and Popularity run 0–100; Height is cm (150–215); money is raw. <b>Appeal</b> is derived: 0.30×Looks + 0.15×Charisma + 0.10×Strength + 0.10×Intellect + 0.10×height(162→187cm) + 0.10×wealth($1→$1M) + 0.15×Popularity. Every woman has an Appeal requirement; meet it and she listens, miss it and she doesn't.</p>
 
 <h3>Macros</h3>
-<pre>&lt;&lt;aff "lyra" 5>>                       &#47;&#47; affection change + toast
-&lt;&lt;stat "lyra" "desire" 8>>              &#47;&#47; any stat: aff | trust | desire
-&lt;&lt;lvl 2>>text&lt;&lt;/lvl>>                   &#47;&#47; shown only at content level >= 2
-&lt;&lt;lvl 3>>text&lt;&lt;/lvl>>                   &#47;&#47; hardcore-only text
-&lt;&lt;hud>>                                 &#47;&#47; time / content level / coin bar
-&lt;&lt;encounters>>                          &#47;&#47; list scenes available here
-&lt;&lt;wander>>                              &#47;&#47; jump to a random available scene
-&lt;&lt;advance 1>>                           &#47;&#47; push time forward one phase
-&lt;&lt;rest>>                                &#47;&#47; sleep to next morning
-&lt;&lt;npcCard "lyra">>                      &#47;&#47; character sheet with bars</pre>
+<pre>&lt;&lt;hud>>                       &#47;&#47; day / appeal / money / popularity
+&lt;&lt;lvl 2>>text&lt;&lt;/lvl>>          &#47;&#47; content-level gated text
+&lt;&lt;act "gym">>                  &#47;&#47; site action -> #loc-msg + #mini-stats
+&lt;&lt;bact "post">>                &#47;&#47; business action -> #biz-msg
+&lt;&lt;power "glamour">>            &#47;&#47; buy a power -> #power-msg
+&lt;&lt;gact "mira" "talk">>         &#47;&#47; talk / date -> #girl-msg + #girl-hero
+&lt;&lt;rest>>   &lt;&lt;advance 1>></pre>
 
-<h3>Story variables</h3>
-<pre>&#36;player.coin   &#36;time.day   &#36;time.phase   &#36;loc
-&#36;npc.lyra.aff  &#36;npc.lyra.trust  &#36;npc.lyra.desire  &#36;npc.lyra.stage
-&#36;flags.anything   &#47;&#47; your own story flags
-&#36;seen[id]         &#47;&#47; day a scene was last played (used by `once`)</pre>
+<h3>State</h3>
+<pre>&#36;s.looks &#36;s.height &#36;s.strength &#36;s.brains &#36;s.charisma &#36;s.fame &#36;s.money
+&#36;biz.influencer &#36;biz.broker &#36;biz.agency &#36;biz.politician
+&#36;buffs (temporary stat buffs, expire with time)
+&#36;girls.mira.heat (0-100) · &#36;girls.mira.laid (bool)
+&#36;time.day &#36;time.phase   &#36;flags.models   &#36;cur (current woman)</pre>
 
-<h3>Gating a choice</h3>
-<pre>&lt;&lt;if &#36;npc.lyra.aff gte 60>>
-	&lt;&lt;link "Pull her closer">>&lt;&lt;aff "lyra" 8>>&lt;&lt;goto "scene_lyra_kiss">>&lt;&lt;/link>>
-&lt;&lt;else>>
-	&lt;p class="muted">Not yet. (Affection 60 needed.)&lt;/p>
-&lt;&lt;/if>></pre>
+<h3>Adding a woman</h3>
+<p>Add an object to <code>setup.girls</code> in <code>01_script.twee</code> with id, name, tier 1–5, req (Appeal), img, by, pid, where, blurb, optional lock(). Then add a one-line passage:</p>
+<pre>girl_seren:
+&lt;&lt;set &#36;cur = "seren">>&lt;&lt;include "GirlView">></pre>
 
-<h3>Gotchas</h3>
-<pre>1. Macros (&lt;&lt;=>>) do NOT evaluate inside HTML attributes. Build the
-   attribute string in JS instead (see setup.barHTML).
-2. A &lt;&lt;link>> body runs later, when clicked. Temporary variables
-   (&#95;var) captured in a &lt;&lt;for>> loop are stale by then — use the
-   two-argument form &lt;&lt;link text passage>> or literal values.
-3. Widgets that wrap content need the container keyword:
-   &lt;&lt;widget "name" container>> ... &lt;&lt;= &#95;contents>> &lt;&lt;/widget>>
-4. Output of a &lt;&lt;link>> body is discarded. Use &lt;&lt;goto>>/&lt;&lt;replace>>
-   or setup.toast() for feedback.
-5. Passages are HTML: write one &lt;p> per paragraph (newlines are not
-   converted to &lt;br>).
-6. Text markup: &#47;&#47;italics&#47;&#47; is active even inside &lt;pre>, and
-   &#36;variable prints its value. In code samples escape them as
-   &amp;#36; and &amp;#47;&amp;#47;.</pre>
+<h3>Adding a power</h3>
+<pre>{ id: "newp", name: "Name", kind: "temp" | "perm",
+  effects: { looks: 10 }, phases: 8, cost: 500, desc: "..." }</pre>
+<p>…in <code>setup.powers</code>, and one row in <code>loc_arcanum</code> with a buy link.</p>
+
+<h3>Gotchas (verified)</h3>
+<pre>1. Macros do NOT evaluate inside HTML attributes — build strings in JS
+   (see setup.statRow / setup.tile).
+2. A &lt;&lt;link>> body runs later; temps from a &lt;&lt;for>> loop are stale
+   by then — use story vars or literal values in link bodies.
+3. Container widgets need the `container` keyword (&#95;contents).
+4. &lt;&lt;link>> body output is discarded — use &lt;&lt;replace>> / &lt;&lt;goto>>.
+5. Passages are HTML (nobr is on): one &lt;p> per paragraph.
+6. &#47;&#47;italics&#47;&#47; and &#36;var printing are active even inside &lt;pre>; escape
+   them as &amp;#36; and &amp;#47;&amp;#47; in code samples.</pre>
 
 <p>SugarCube docs: <code>https://www.motoslave.net/sugarcube/2/docs/</code></p>
 

@@ -1,0 +1,73 @@
+:: Women
+<h2>Women of Thornhollow</h2>
+<p class="muted">The higher your Appeal, the higher they look. Every card says what she wants — and where you stand.</p>
+
+<<= setup.womenTilesHTML()>>
+
+<div class="nav-links"><<link "◂ Home">><<goto "Home">><</link>></div>
+
+:: girl_mira
+<<set $cur = "mira">><<include "GirlView">>
+
+:: girl_tessa
+<<set $cur = "tessa">><<include "GirlView">>
+
+:: girl_june
+<<set $cur = "june">><<include "GirlView">>
+
+:: girl_nyx
+<<set $cur = "nyx">><<include "GirlView">>
+
+:: girl_sable
+<<set $cur = "sable">><<include "GirlView">>
+
+:: girl_rei
+<<set $cur = "rei">><<include "GirlView">>
+
+:: girl_isla
+<<set $cur = "isla">><<include "GirlView">>
+
+:: GirlView
+<<hud>>
+<div id="girl-hero"><<= setup.girlHero($cur)>></div>
+<<flash>>
+<div class="choices">
+	<<link "Talk to her — 1 phase">><<gact $cur "talk">><</link>>
+	<<link "Take her out — 2 phases">><<gact $cur "date">><</link>>
+	<<link "Take her home">><<goto "bed">><</link>>
+	<<link "◂ All women">><<goto "Women">><</link>>
+</div>
+
+:: bed
+<<set _g = setup.girl($cur)>>
+<<set _dest = "girl_" + $cur>>
+<<set _r = setup.bed($cur)>>
+<<hud>>
+<<if _r.ok>>
+	<h2><<= _g.name>></h2>
+	<p class="muted"><<= setup.TIER_LABELS[_g.tier]>> · <<= _g.where>></p>
+	<<lvl 1>>
+	<p>She takes your hand at the door and doesn't let go until the bedroom. The lamp stays off; the city does the lighting.</p>
+	<p>Afterwards she lies with her head on your chest and says your name once, quietly, like she is testing whether she means it.</p>
+	<</lvl>>
+	<<lvl 2>>
+	<p>She pulls you in by the collar and the door clicks shut behind you. Clothes end up where they fall. Her mouth is at your throat, then your chest, then lower; you have her against the wall and then across the bed, and she is not quiet about it.</p>
+	<p>Later she stretches over the sheets like a cat that has decided to stay. "Don't get smug," she says. You get a little smug.</p>
+	<</lvl>>
+	<<lvl 3>>
+	<p>You pin her wrists to the mattress and she laughs, then stops laughing. Her ankles lock behind your back; the headboard answers the radiator for a while. When she comes she bites your shoulder hard enough to leave something the mirror will remind you of, and rides it out without looking away.</p>
+	<p>After, she walks you to the door in your shirt and nothing else, and tells you to come back when you can afford to be seen with her.</p>
+	<</lvl>>
+	<<if _r.fame gt 0>>
+		<p class="gain">Word gets around. <b>+<<= _r.fame>> popularity</b>.</p>
+	<</if>>
+	<div class="choices">
+		<<link "◂ Back to her">><<goto _dest>><</link>>
+		<<link "⌂ Home">><<goto "Home">><</link>>
+	</div>
+<<else>>
+	<p class="notice"><<= _r.msg>></p>
+	<div class="choices">
+		<<link "◂ Back to her">><<goto _dest>><</link>>
+	</div>
+<</if>>

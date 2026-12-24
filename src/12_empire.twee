@@ -1,0 +1,59 @@
+:: Empire
+<h2>Your empire</h2>
+<p class="muted">One venture after another: influencer first, then a seat on the exchange, then a modeling agency, then the mayor's chair. Each opens the door to the next.</p>
+
+<<= setup.bizTilesHTML()>>
+
+<div class="nav-links"><<link "◂ Home">><<goto "Home">><</link>></div>
+
+:: biz_influencer
+<<hud>>
+<<flash>>
+<<= setup.bizHero("influencer")>>
+<div class="choices">
+	<<if $biz.influencer>>
+		<<link "Post — 1 phase">><<bact "post">><</link>>
+	<<else>>
+		<<link "Open the channel (free)">><<bact "open_influencer">><</link>>
+	<</if>>
+	<<link "◂ Your empire">><<goto "Empire">><</link>>
+</div>
+
+:: biz_broker
+<<hud>>
+<<flash>>
+<<= setup.bizHero("broker")>>
+<div class="choices">
+	<<if $biz.broker>>
+		<<link "Trade the desk — 1 phase">><<bact "trade">><</link>>
+	<<else>>
+		<<link "Buy the seat — $1,500">><<bact "open_broker">><</link>>
+	<</if>>
+	<<link "◂ Your empire">><<goto "Empire">><</link>>
+</div>
+
+:: biz_agency
+<<hud>>
+<<flash>>
+<<= setup.bizHero("agency")>>
+<div class="choices">
+	<<if $biz.agency>>
+		<<link "Run a casting call — 1 phase">><<bact "cast">><</link>>
+	<<else>>
+		<<link "Open the agency — $25,000">><<bact "open_agency">><</link>>
+	<</if>>
+	<<link "◂ Your empire">><<goto "Empire">><</link>>
+</div>
+
+:: biz_politician
+<<hud>>
+<<flash>>
+<<= setup.bizHero("politician")>>
+<div class="choices">
+	<<if $biz.politician>>
+		<<link "Hold a fundraiser — 1 phase">><<bact "fund">><</link>>
+	<<else>>
+		<<link "Run for mayor — $250,000">><<bact "open_politician">><</link>>
+	<</if>>
+	<<link "◂ Your empire">><<goto "Empire">><</link>>
+</div>

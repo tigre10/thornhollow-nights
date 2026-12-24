@@ -316,7 +316,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 #ui-bar-body { color: var(--ink); }
 #story-caption { color: var(--ink); padding-top: .2rem; }
 #story-caption .hud { margin-bottom: .8rem; font-size: .62rem; gap: .2rem .5rem; border-bottom: 1px solid var(--line); }
-#story-caption .hud .hud-sep { display: none; }
+#story-caption .hud .hud-sep, #story-caption .hud .hud-level { display: none; }
 
 #story-title { font-size: 1.35rem; text-align: left; line-height: 1.2; }
 
@@ -332,6 +332,143 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 #ui-bar-toggle, #ui-bar-history a { color: #d8c9b0; }
 
+/* ---------- rise-to-power UI ---------- */
+
+.home-fab {
+	position: fixed; top: .7rem; right: .7rem; z-index: 120;
+}
+.home-fab a.link-internal {
+	display: inline-block; padding: .3em .7em; font-size: .76rem;
+	letter-spacing: .06em; text-transform: uppercase;
+	background: rgba(23, 18, 32, .92); border: 1px solid var(--line);
+	border-radius: 3px; color: #e9e1d6; text-decoration: none;
+}
+.home-fab a.link-internal:hover { border-color: var(--gold); color: #fff6e0; }
+
+.hud .hud-appeal { color: var(--gold); }
+
+/* objective strip */
+.objective {
+	display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem;
+	border-left: 2px solid var(--gold); background: rgba(216, 178, 90, .06);
+	padding: .55rem .8rem; margin: 0 0 1.1rem; font-size: .86rem;
+}
+.objective .obj-tag {
+	font-family: system-ui, sans-serif; font-size: .6rem; letter-spacing: .14em;
+	text-transform: uppercase; color: var(--gold);
+}
+.objective b { color: #f3ead9; font-weight: 600; }
+.objective span:last-child { color: var(--muted); font-size: .8rem; }
+
+/* profile */
+.profile { display: flex; gap: 1.2rem; align-items: stretch; flex-wrap: wrap; margin-bottom: .9rem; }
+.appeal-box {
+	background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+	padding: .8rem 1.1rem; text-align: center; min-width: 120px;
+	display: flex; flex-direction: column; justify-content: center;
+}
+.appeal-num { font-size: 2.6rem; line-height: 1; color: var(--gold); font-weight: 600; }
+.appeal-label { font-family: system-ui, sans-serif; font-size: .62rem; letter-spacing: .18em; color: var(--muted); margin-top: .2rem; }
+.ladder { font-size: .76rem; color: var(--rose); margin-top: .45rem; font-style: italic; }
+.stat-list { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: .32rem; justify-content: center; }
+.stat-row { display: flex; align-items: center; gap: .5rem; font-size: .78rem; font-family: system-ui, sans-serif; }
+.stat-label { width: 7.2em; color: var(--muted); text-transform: uppercase; font-size: .64rem; letter-spacing: .1em; }
+.stat-bar { flex: 1; height: 7px; background: #241c2e; border-radius: 3px; overflow: hidden; }
+.stat-fill { display: block; height: 100%; border-radius: 3px; }
+.stat-fill.looks { background: linear-gradient(90deg, #a5375e, var(--rose)); }
+.stat-fill.height { background: linear-gradient(90deg, #4b6f8c, #8fb9d6); }
+.stat-fill.strength { background: linear-gradient(90deg, #8c3f2c, #e0804d); }
+.stat-fill.brains { background: linear-gradient(90deg, #3f5fa8, #7fa0e0); }
+.stat-fill.charisma { background: linear-gradient(90deg, #7a4ba8, #c08fe0); }
+.stat-fill.fame { background: linear-gradient(90deg, #a88a2c, #e8c65a); }
+.stat-num { width: 5.2em; text-align: right; color: #d8cdb8; font-variant-numeric: tabular-nums; }
+.stat-num .buff { color: #9fe3a0; font-style: normal; margin-left: .25em; font-size: .92em; }
+
+.wallet-row { display: flex; gap: .7rem; align-items: baseline; margin-bottom: .6rem; }
+.wallet { font-size: 1.3rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.buff-list { margin: .2rem 0 1rem; padding-left: 1.1rem; font-size: .78rem; color: var(--muted); }
+.buff-list li { margin-bottom: .15rem; }
+.buff-list b { color: #9fe3a0; font-weight: 600; }
+
+.mini-stats {
+	display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .74rem;
+	font-family: system-ui, sans-serif; color: var(--muted);
+	border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+	padding: .45rem 0; margin: .7rem 0 .9rem; letter-spacing: .04em;
+}
+.mini-item b { color: var(--gold); }
+
+/* banners */
+.banner { margin: 0 0 .8rem; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--panel); }
+.banner img { display: block; width: 100%; max-height: 300px; object-fit: cover; object-position: center 35%; }
+.banner figcaption {
+	display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+	padding: .4rem .7rem; font-size: .72rem;
+}
+.banner-title { color: #f0e6d2; font-style: italic; font-size: .9rem; }
+
+/* tile grid */
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .8rem; margin: 1rem 0 1.3rem; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+.tile-link { display: block; text-decoration: none; color: inherit; line-height: 1.3; }
+.tile-img { display: block; line-height: 0; }
+.tile-img img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #0b0910; }
+.tile-body { display: flex; flex-direction: column; gap: .18rem; padding: .5rem .6rem .55rem; }
+.tile-title { font-size: .92rem; color: #f3ead9; }
+.tile-sub { font-size: .68rem; color: var(--muted); font-family: system-ui, sans-serif; letter-spacing: .02em; }
+.tile-badge {
+	align-self: flex-start; margin-top: .15rem;
+	font-family: system-ui, sans-serif; font-size: .58rem; letter-spacing: .12em; text-transform: uppercase;
+	color: var(--gold); border: 1px solid rgba(216, 178, 90, .35); border-radius: 2px; padding: .05em .4em;
+}
+.tile-locked .tile-img img { filter: grayscale(.55) brightness(.7); }
+.tile-locked .tile-badge { color: var(--muted); border-color: var(--line); }
+.tile-credit { display: block; padding: .25rem .6rem .45rem; font-size: .58rem; font-family: system-ui, sans-serif; }
+.tile-credit a { color: #857a96; text-decoration: none; border-bottom: 1px dotted rgba(133, 122, 150, .4); }
+.tile-credit a:hover { color: var(--gold); }
+.tile-credit-row { margin: -.4rem 0 1rem; }
+
+.heat-bar { display: block; height: 5px; background: #241c2e; border-radius: 3px; overflow: hidden; margin-top: .25rem; }
+.heat-bar.big { height: 8px; margin: .5rem 0 .4rem; }
+.heat-fill { display: block; height: 100%; background: linear-gradient(90deg, #6a2e4a, var(--rose)); }
+
+/* woman detail */
+.girl-hero { display: flex; gap: 1.1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.girl-photo { flex: 0 1 260px; }
+.girl-photo img { width: 100%; display: block; border-radius: 4px; border: 1px solid var(--line); }
+.girl-info { flex: 1; min-width: 220px; }
+.girl-info h2 { margin-top: 0; }
+.girl-tier { font-family: system-ui, sans-serif; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--rose); margin-bottom: .5rem; }
+.kv { display: flex; justify-content: space-between; gap: 1rem; font-size: .82rem; padding: .22rem 0; border-bottom: 1px dashed var(--line); }
+.kv span { color: var(--muted); }
+.kv b { color: #f3ead9; font-weight: 600; }
+
+/* powers */
+.power-list { display: flex; flex-direction: column; gap: .5rem; margin: .8rem 0 1.2rem; }
+.power-row {
+	display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap;
+	background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: .55rem .8rem;
+}
+.power-row.perm { border-color: rgba(216, 178, 90, .32); }
+.power-main { display: flex; flex-direction: column; gap: .1rem; flex: 1; min-width: 220px; }
+.power-name { font-size: .95rem; color: #f3ead9; }
+.power-eff { font-family: system-ui, sans-serif; font-size: .72rem; color: var(--gold); letter-spacing: .04em; }
+.power-desc { font-size: .78rem; color: var(--muted); font-style: italic; }
+.power-kind { font-family: system-ui, sans-serif; font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: #857a96; }
+.power-buy { display: flex; align-items: center; gap: .55rem; }
+.power-cost { font-family: system-ui, sans-serif; font-size: .8rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.power-buy a.link-internal { margin: 0; padding: .25em .8em; font-size: .8rem; }
+
+/* notices */
+.notice {
+	background: rgba(216, 178, 90, .08); border-left: 2px solid var(--gold);
+	padding: .55rem .8rem; margin: .7rem 0; font-size: .86rem; border-radius: 2px;
+}
+.gain { color: #9fe3a0; font-size: .86rem; }
+
+.holdings { margin: .3rem 0 1.2rem; padding-left: 1.1rem; font-size: .84rem; color: #cbbfd8; }
+.holdings li { margin-bottom: .25rem; }
+
 /* ---------- mobile ---------- */
 
 @media (max-width: 600px) {
@@ -340,125 +477,50 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	h1 { font-size: 1.6rem; }
 	.choices a.link-internal { display: block; width: 100%; box-sizing: border-box; }
 	.bar-label { width: 6.6em; }
+	.tile-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+	.girls-photo { flex-basis: 100%; }
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "Engine" */
 /*
- * THORNHOLLOW ENGINE
- * Put all global helper functions on `setup` (never on `$vars` — functions
- * do not survive saving/loading). Story data lives in `$`-variables and is
- * saved automatically by SugarCube.
+ * THORNHOLLOW NIGHTS — rise-to-power engine
+ * Functions live on `setup` (never on $vars — functions do not survive saves).
+ * Story data lives in `$`-variables and saves automatically.
  */
 (function () {
 	"use strict";
 
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Tables
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
 
 	var PHASES = ["Morning", "Afternoon", "Evening", "Night"];
-
-	// Relationship stages, unlocked at these affection thresholds.
-	var STAGES = [
-		{ id: "stranger",     label: "Stranger",     min: 0  },
-		{ id: "acquaintance", label: "Acquaintance", min: 20 },
-		{ id: "friend",       label: "Friend",       min: 40 },
-		{ id: "close",        label: "Close",        min: 60 },
-		{ id: "lover",        label: "Lover",        min: 80 }
-	];
-
 	var CONTENT_LABELS = { 1: "Suggestive", 2: "Explicit", 3: "Hardcore" };
-
-	var STAT_LABELS = { aff: "Affection", trust: "Trust", desire: "Desire" };
-	var STAT_ICONS  = { aff: "♥", trust: "✦", desire: "✹" };
+	var STAT_LABELS = { looks: "Looks", height: "Height", strength: "Strength", brains: "Intellect", charisma: "Charisma", fame: "Popularity" };
+	var TIER_LABELS = ["", "Tier 1 · cute", "Tier 2 · pretty", "Tier 3 · gorgeous", "Tier 4 · stunning", "Tier 5 · untouchable"];
 
 	function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
 
-	// Expose read-only tables to passage code.
 	setup.PHASES = PHASES;
-	setup.STAGES = STAGES;
 	setup.CONTENT_LABELS = CONTENT_LABELS;
 	setup.STAT_LABELS = STAT_LABELS;
-	setup.STAT_ICONS = STAT_ICONS;
+	setup.TIER_LABELS = TIER_LABELS;
 
-	/* ------------------------------------------------------------------ *
-	 * NPCs
-	 * ------------------------------------------------------------------ */
-
-	setup.npcs = {};          // registry of every NPC ever defined (for Journal)
-	setup.scenes = [];        // registry of every scene (for Hub listings)
-	setup.sceneMap = Object.create(null);
-
-	// setup.addNPC("lyra", { name: "Lyra", ... }) — call from StoryInit.
-	setup.addNPC = function (id, def) {
-		var npc = Object.assign({
-			id: id,
-			name: id,
-			title: "",
-			aff: 0,
-			trust: 0,
-			desire: 0,
-			stage: "stranger",
-			met: false,
-			note: "",
-			flags: {}
-		}, def || {});
-		npc.id = id;
-		State.variables.npc[id] = npc;
-		setup.npcs[id] = true;
-		setup.refreshStage(npc);
-		return npc;
-	};
-
-	setup.npc = function (id) {
-		return State.variables.npc ? State.variables.npc[id] : undefined;
-	};
-
-	// Mask an NPC as "not yet met" so the first-meeting branch can fire once.
-	setup.meet = function (id) {
-		var n = setup.npc(id);
-		if (!n) return false;
-		if (n.met) return false;
-		n.met = true;
-		return true;
-	};
-
-	setup.stageOf = function (aff) {
-		var out = STAGES[0];
-		for (var i = 0; i < STAGES.length; i++) {
-			if (aff >= STAGES[i].min) out = STAGES[i];
-		}
-		return out;
-	};
-
-	setup.refreshStage = function (npc) {
-		npc.stage = setup.stageOf(npc.aff).id;
-		return npc;
-	};
-
-	setup.stageLabel = function (npc) {
-		return setup.stageOf(npc.aff).label;
-	};
-
-	/*
-	 * setup.adjust("lyra", "aff", 5)
-	 * Clamps to 0..100, refreshes the relationship stage, and returns the
-	 * *actual* change (so callers can show "-0" style feedback honestly).
-	 */
-	setup.adjust = function (id, stat, delta) {
-		var n = setup.npc(id);
-		if (!n) return 0;
-		var before = Number(n[stat]) || 0;
-		n[stat] = clamp(before + delta, 0, 100);
-		if (stat === "aff") setup.refreshStage(n);
-		return n[stat] - before;
-	};
-
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Time — 4 phases per day
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
+
+	setup.now = function () {
+		var t = State.variables.time;
+		return t.day * 4 + t.phase;
+	};
 
 	setup.timeLabel = function () {
 		var t = State.variables.time;
 		return "Day " + t.day + " · " + PHASES[t.phase];
+	};
+
+	setup.expireBuffs = function () {
+		var v = State.variables, now = setup.now();
+		v.buffs = v.buffs.filter(function (b) { return b.until > now; });
 	};
 
 	setup.advanceTime = function (n) {
@@ -470,130 +532,566 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 			t.day += 1;
 			setup.newDay();
 		}
+		setup.expireBuffs();
 	};
 
-	// Default daily hook: does nothing. Override it in StoryInit or later.
-	setup.onNewDay = null;
+	// Daily tick: passive takings from owned businesses. Replaced below.
+	setup.onNewDay = function () {};
 
 	setup.newDay = function () {
 		if (typeof setup.onNewDay === "function") setup.onNewDay();
 	};
 
-	// Sleep until next morning.
 	setup.rest = function () {
 		var t = State.variables.time;
 		t.day += 1;
 		t.phase = 0;
 		setup.newDay();
+		setup.expireBuffs();
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Scenes (weighted, gated, repeatable or one-shot)
-	 * ------------------------------------------------------------------ *
-	 * setup.scene("scene_lyra_shop", {
-	 *   title:  "Visit Lyra's shop",   // shown in the encounter list
-	 *   loc:    "apothecary",          // location id (null = anywhere)
-	 *   phases: [0, 1, 2],              // allowed phases (default all)
-	 *   weight: 3,                      // random pick weight
-	 *   once:   "day" | "game" | null,  // cooldown
-	 *   npc:    "lyra",                 // informational, for journals
-	 *   req:    function () { ... },    // extra gate; return true/false
-	 *   desc:   "short blurb"
-	 * })
-	 * The scene's passage must have the same name as its id.
-	 */
+	/* ================================================================== *
+	 * Stats
+	 * ================================================================== */
 
-	setup.scene = function (id, opts) {
-		opts = opts || {};
-		var s = {
-			id: id,
-			title: opts.title || id,
-			loc: opts.loc == null ? null : opts.loc,
-			phases: opts.phases || [0, 1, 2, 3],
-			weight: opts.weight == null ? 1 : opts.weight,
-			once: opts.once || null,
-			npc: opts.npc || null,
-			req: opts.req || null,
-			desc: opts.desc || ""
-		};
-		setup.scenes.push(s);
-		setup.sceneMap[id] = s;
-		return s;
+	setup.buff = function (stat) {
+		var v = State.variables, now = setup.now(), total = 0;
+		for (var i = 0; i < v.buffs.length; i++) {
+			if (v.buffs[i].stat === stat && v.buffs[i].until > now) total += v.buffs[i].amount;
+		}
+		return total;
 	};
 
-	setup.markSeen = function (id) {
+	// Effective value = base + active buffs.
+	setup.stat = function (stat) {
+		return State.variables.s[stat] + setup.buff(stat);
+	};
+
+	setup.raise = function (stat, n) {
+		var s = State.variables.s;
+		if (stat === "height") { s.height = clamp(s.height + n, 150, 215); return s.height; }
+		s[stat] = clamp(s[stat] + n, 0, 100);
+		return s[stat];
+	};
+
+	setup.addBuff = function (stat, amount, phases, label) {
+		State.variables.buffs.push({ stat: stat, amount: amount, until: setup.now() + phases, label: label });
+	};
+
+	setup.money = function (n) {
+		n = Math.round(n);
+		if (Math.abs(n) >= 1e6) return "$" + (n / 1e6).toFixed(Math.abs(n) < 1e7 ? 2 : 1) + "M";
+		if (Math.abs(n) >= 1e4) return "$" + Math.round(n / 1e3) + "k";
+		return "$" + n;
+	};
+
+	setup.spend = function (n) {
 		var v = State.variables;
-		if (setup.sceneMap[id]) v.seen[id] = v.time.day;
-	};
-
-	setup.sceneAvailable = function (s) {
-		var v = State.variables;
-		if (s.loc !== null && v.loc !== s.loc) return false;
-		if (s.phases.indexOf(v.time.phase) === -1) return false;
-		if (s.once === "game" && v.seen[s.id] !== undefined) return false;
-		if (s.once === "day" && v.seen[s.id] === v.time.day) return false;
-		if (s.req && !s.req()) return false;
+		if (v.s.money < n) return false;
+		v.s.money -= n;
 		return true;
 	};
 
-	setup.availableScenes = function (loc) {
+	setup.earn = function (n) { State.variables.s.money += n; return n; };
+
+	/*
+	 * APPEAL — the number every woman in the city judges you by (0-100).
+	 * 0.30 looks + 0.15 charisma + 0.10 strength + 0.10 intellect
+	 * + 0.10 height (162-187cm) + 0.10 wealth ($1 -> $1M) + 0.15 popularity
+	 */
+	setup.appeal = function () {
+		var s = State.variables.s;
+		var looks = clamp(setup.stat("looks"), 0, 100);
+		var cha = clamp(setup.stat("charisma"), 0, 100);
+		var str = clamp(setup.stat("strength"), 0, 100);
+		var bra = clamp(setup.stat("brains"), 0, 100);
+		var h = setup.stat("height");
+		var fame = clamp(setup.stat("fame"), 0, 100);
+		var hs = clamp((h - 162) * 4, 0, 100);
+		var ms = clamp(Math.log10(Math.max(1, s.money)) / 6, 0, 1) * 100;
+		return Math.round(clamp(0.30 * looks + 0.15 * cha + 0.10 * str + 0.10 * bra + 0.10 * hs + 0.10 * ms + 0.15 * fame, 0, 100));
+	};
+
+	setup.ladder = function () {
+		var v = State.variables, b = v.biz;
+		if (b.politician) return "City Hall";
+		if (b.agency) return "Power Player";
+		if (b.broker) return "Money Man";
+		if (b.influencer) return "Rising Star";
+		return v.s.fame >= 10 ? "Local Name" : "Nobody";
+	};
+
+	setup.objective = function () {
 		var v = State.variables;
-		if (loc === undefined) loc = v.loc;
-		return setup.scenes.filter(function (s) {
-			return (s.loc === null || s.loc === loc) && setup.sceneAvailable(s);
-		});
+		if (!v.biz.influencer) return { t: "Venture I — become an influencer", d: "Get Looks + Charisma to 35, then open the channel in Your Empire." };
+		if (!v.biz.broker) return { t: "Venture II — stock broker", d: "Get Intellect 30 and $1,500, then buy a seat on the exchange." };
+		if (!v.biz.agency) return { t: "Venture III — modeling agency", d: "Reach Popularity 40 and $25,000 — the agency brings the models to you." };
+		if (!v.biz.politician) return { t: "Venture IV — City Hall", d: "Reach Popularity 70 and $250,000, then run for the mayor's chair." };
+		return { t: "You own Thornhollow", d: "Every door in the city is open. Spend the night however you like." };
 	};
 
-	// Weighted random pick among available scenes; returns null if none.
-	setup.pickScene = function (loc) {
-		var pool = setup.availableScenes(loc);
-		if (!pool.length) return null;
-		var total = 0, i;
-		for (i = 0; i < pool.length; i++) total += pool[i].weight;
-		var roll = Math.random() * total;
-		for (i = 0; i < pool.length; i++) {
-			roll -= pool[i].weight;
-			if (roll <= 0) return pool[i];
+	/* ================================================================== *
+	 * Powers — temporary glamours and permanent transformations
+	 * ================================================================== */
+
+	setup.powers = [
+		{ id: "glamour",  name: "Glamour",       kind: "temp", effects: { looks: 15 },    phases: 8, cost: 250,
+			desc: "A borrowed face for two days. Every eye in the room follows it." },
+		{ id: "silver",   name: "Silver Tongue", kind: "temp", effects: { charisma: 15 }, phases: 8, cost: 250,
+			desc: "Your small talk comes out dulcet. They agree before you finish." },
+		{ id: "titan",    name: "Titan's Blood", kind: "temp", effects: { strength: 20 }, phases: 8, cost: 220,
+			desc: "Borrowed muscle. The gym is suddenly too light." },
+		{ id: "mind",     name: "Mindspark",     kind: "temp", effects: { brains: 15 },   phases: 8, cost: 260,
+			desc: "A candle behind your eyes. Markets look obvious." },
+		{ id: "stretch",  name: "Long Shadow",   kind: "temp", effects: { height: 4 },    phases: 8, cost: 300,
+			desc: "You stand four centimetres taller for two days." },
+		{ id: "hype",     name: "Hype",          kind: "temp", effects: { fame: 12 },     phases: 8, cost: 350,
+			desc: "Whispers find your name for two days." },
+
+		{ id: "pp_looks",  name: "The Long Look",     kind: "perm", effects: { looks: 4 },    cost: 1400,
+			desc: "Permanent. The bone structure of a better man." },
+		{ id: "pp_strong", name: "Iron Will",         kind: "perm", effects: { strength: 4 }, cost: 1000,
+			desc: "Permanent. Muscles remember." },
+		{ id: "pp_brains", name: "Candle of Clarity", kind: "perm", effects: { brains: 4 },   cost: 1200,
+			desc: "Permanent. A clearer head than you were born with." },
+		{ id: "pp_cha",    name: "Golden Voice",      kind: "perm", effects: { charisma: 4 }, cost: 1400,
+			desc: "Permanent. People lean in now." },
+		{ id: "pp_height", name: "Elixir of Height",  kind: "perm", effects: { height: 3 },   cost: 1200,
+			desc: "Permanent. Three more centimetres." },
+		{ id: "crown",     name: "Crown of Presence", kind: "perm", effects: { charisma: 5, fame: 5 }, cost: 6000,
+			desc: "Permanent. Rooms stand up when you enter." },
+		{ id: "pact",      name: "The Fae Pact",      kind: "perm", effects: { looks: 6, charisma: 6, brains: 6, height: 3 }, cost: 18000,
+			desc: "Permanent. Everything at once — the old witch's last favour." }
+	];
+
+	setup.power = function (id) {
+		for (var i = 0; i < setup.powers.length; i++) if (setup.powers[i].id === id) return setup.powers[i];
+		return null;
+	};
+
+	setup.buyPower = function (id) {
+		var v = State.variables, p = setup.power(id);
+		if (!p) return "No such power.";
+		if (!setup.spend(p.cost)) return "She wants " + setup.money(p.cost) + " — you have " + setup.money(v.s.money) + ".";
+		for (var k in p.effects) {
+			if (p.kind === "perm") setup.raise(k, p.effects[k]);
+			else setup.addBuff(k, p.effects[k], p.phases, p.name);
 		}
-		return pool[pool.length - 1];
+		if (p.kind === "perm") return p.name + " settles into you — for good.";
+		return p.name + " wraps around you for " + p.phases + " phases.";
 	};
 
-	// Called every turn from the PassageHeader special passage.
-	setup.onPassage = function () {
-		var p = State.passage;
-		if (setup.sceneMap[p]) setup.markSeen(p);
+	/* ================================================================== *
+	 * Businesses — the ladder: influencer → broker → agency → mayor
+	 * ================================================================== */
+
+	setup.bizIds = ["influencer", "broker", "agency", "politician"];
+
+	setup.biz = {
+		influencer: {
+			name: "Influencer", tag: "@thornhollow", art: "influencer",
+			blurb: "A ring light, a phone and opinions. Post every day and the city starts watching you.",
+			cost: 0, reqText: "Looks + Charisma 35",
+			req: function () { var s = State.variables.s; return s.looks + s.charisma >= 35; },
+			openText: "You set the phone on a stack of books and press record.",
+			action: { id: "post", label: "Post — 1 phase" }
+		},
+		broker: {
+			name: "Stock Broker", tag: "a seat on the exchange", art: "broker",
+			blurb: "Buy a seat and trade your own book. Intellect decides whether the desk prints money or lights it on fire.",
+			cost: 1500, reqText: "Intellect 30 + $1,500",
+			req: function () { return State.variables.s.brains >= 30; },
+			openText: "They engrave your name on a brass plate.",
+			action: { id: "trade", label: "Trade the desk — 1 phase" }
+		},
+		agency: {
+			name: "Modeling Agency", tag: "Thornhollow Models", art: "agency",
+			blurb: "Your own roster of models. Casting calls pay the rent, build your name, and bring a lot of women to your door.",
+			cost: 25000, reqText: "Popularity 40 + broker open",
+			req: function () { var v = State.variables; return v.s.fame >= 40 && v.biz.broker; },
+			openText: "You sign the lease on a studio with a mirror wall.",
+			action: { id: "cast", label: "Run a casting call — 1 phase" }
+		},
+		politician: {
+			name: "City Hall", tag: "Mayor of Thornhollow", art: "hall",
+			blurb: "The chair at the head of the table. The highest access in the city — nobody says no to the mayor.",
+			cost: 250000, reqText: "Popularity 70 + agency open",
+			req: function () { var v = State.variables; return v.s.fame >= 70 && v.biz.agency; },
+			openText: "You take the oath on the steps of City Hall.",
+			action: { id: "fund", label: "Hold a fundraiser — 1 phase" }
+		}
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Content level
-	 * ------------------------------------------------------------------ */
+	setup.openBiz = function (id) {
+		var v = State.variables, b = setup.biz[id];
+		if (v.biz[id]) return b.name + " is already yours.";
+		if (!b.req()) return "Not yet — it needs " + b.reqText + ".";
+		if (!setup.spend(b.cost)) return "You're short — " + b.name + " costs " + setup.money(b.cost) + ".";
+		v.biz[id] = true;
+		return b.name + " is open. " + b.openText;
+	};
 
-	// One stat row as HTML. Built as a string because macros (<<=>>) are not
-	// evaluated inside HTML attribute values.
-	setup.barHTML = function (npc, stat) {
-		var val = clamp(Number(npc[stat]) || 0, 0, 100);
-		return '<div class="bar-row">'
-			+ '<span class="bar-label">' + STAT_ICONS[stat] + ' ' + STAT_LABELS[stat] + '</span>'
-			+ '<div class="bar"><div class="bar-fill ' + stat + '" style="width:' + val + '%"></div></div>'
-			+ '<span class="bar-num">' + val + '</span>'
+	setup.bizAct = function (action) {
+		var v = State.variables;
+
+		if (action.indexOf("open_") === 0) return setup.openBiz(action.slice(5));
+
+		if (action === "post") {
+			setup.advanceTime(1);
+			var gain = 30 + Math.round(v.s.fame * 7);
+			v.s.money += gain;
+			var df = 2 + Math.round(setup.stat("charisma") / 25);
+			v.s.fame = clamp(v.s.fame + df, 0, 100);
+			return "You post. The clip travels. <b>+" + df + " popularity</b>, <b>" + setup.money(gain) + "</b> in tips and brand links.";
+		}
+
+		if (action === "trade") {
+			setup.advanceTime(1);
+			var pct = (setup.stat("brains") - 15) / 100 * 0.2;
+			var bad = Math.random() < 0.18;
+			var mult = bad ? -(0.4 + Math.random() * 0.8) : (0.4 + Math.random() * 1.3);
+			var delta = Math.round(v.s.money * pct * mult);
+			v.s.money += delta;
+			if (delta >= 0) return "You read the tape right. <b>+" + setup.money(delta) + "</b> on the day.";
+			return "The desk takes it back. <b>−" + setup.money(-delta) + "</b>.";
+		}
+
+		if (action === "cast") {
+			setup.advanceTime(1);
+			v.flags.models = (v.flags.models || 0) + 1;
+			var fee = 700 + 300 * v.flags.models;
+			v.s.money += fee;
+			v.s.fame = clamp(v.s.fame + 4, 0, 100);
+			return "Casting call #" + v.flags.models + ": twelve women, one contract. <b>+" + setup.money(fee) + "</b>, <b>+4 popularity</b>, one more model on the books.";
+		}
+
+		if (action === "fund") {
+			setup.advanceTime(1);
+			var take = 6000 + Math.round(setup.stat("fame") * 80);
+			v.s.money += take;
+			v.s.fame = clamp(v.s.fame + 2, 0, 100);
+			return "A dinner of donors and a photographer from the Herald. <b>+" + setup.money(take) + "</b>, <b>+2 popularity</b>.";
+		}
+
+		return "";
+	};
+
+	// Daily takings, paid at each sunrise.
+	setup.onNewDay = function () {
+		var v = State.variables, inc = 0;
+		if (v.biz.influencer) inc += 25 + Math.round(v.s.fame * 4);
+		if (v.biz.agency) inc += 600 + (v.flags.models || 0) * 400;
+		if (v.biz.politician) inc += 3000;
+		v.s.money += inc;
+		v.today = { income: inc };
+	};
+
+	/* ================================================================== *
+	 * Sites — where the day goes
+	 * ================================================================== */
+
+	setup.art = {
+		home:       { img: "tile_home.jpg",       by: "courtneycuckson", pid: "bleakcrookedwobbegongshark" },
+		gym:        { img: "tile_gym.jpg",        by: "mars_solo",        pid: "opulentearlyamphibian" },
+		library:    { img: "tile_library.jpg",    by: "cassiexjuicy",     pid: "esteemedcorruptroller" },
+		salon:      { img: "tile_salon.jpg",      by: "madamerosalie",    pid: "littlenauticalmoa" },
+		cafe:       { img: "tile_cafe.jpg",       by: "violetta_bold",    pid: "quietinsubstantialaustraliankelpie" },
+		club:       { img: "tile_club.jpg",       by: "aswm_swpa-4u",     pid: "dapperslatebluecockroach" },
+		arcanum:    { img: "tile_arcanum.jpg",    by: "kawaiikiwikitty",  pid: "uglymeannorthernfurseal" },
+		influencer: { img: "tile_influencer.jpg", by: "clintondeleke",    pid: "giganticmediumseagreencopperhead" },
+		broker:     { img: "tile_broker.jpg",     by: "mspane",           pid: "bigpepperywattlebird" },
+		agency:     { img: "tile_agency.jpg",     by: "lottalikes",       pid: "wiltedidleflatfish" },
+		hall:       { img: "tile_hall.jpg",       by: "mspane",           pid: "excellentdishonestfeline" }
+	};
+
+	setup.sites = [
+		{ id: "gym",     passage: "loc_gym",     art: "gym",     title: "Iron & Oak",       sub: "Strength, Looks · $15", desc: "Chalk, iron, and a mirror that doesn't flatter. A session: <b>Strength +2, Looks +1</b> for $15 and a phase." },
+		{ id: "library", passage: "loc_library", art: "library", title: "The Reading Room", sub: "Intellect · free",      desc: "Quiet, cold, full of things you don't know yet. A session: <b>Intellect +2</b>, free, one phase." },
+		{ id: "salon",   passage: "loc_salon",   art: "salon",   title: "Velvet Room",      sub: "Looks · $150",          desc: "Cut, colour, tailored to the shoulder. An appointment: <b>Looks +3</b> for $150 and a phase." },
+		{ id: "cafe",    passage: "loc_cafe",    art: "cafe",    title: "Café Lune",        sub: "Charisma · $15",        desc: "A room full of strangers to win over. A visit: <b>Charisma +2</b> for $15 and a phase." },
+		{ id: "club",    passage: "loc_club",    art: "club",    title: "Club Nocturne",    sub: "Popularity · $60",      desc: "Be seen, be photographed, be talked about. A night: <b>Popularity +3</b> for $60 and a phase." },
+		{ id: "arcanum", passage: "loc_arcanum", art: "arcanum", title: "The Arcanum",      sub: "Magic · money only",    desc: "An old witch sells what the city pretends not to have: temporary glamours and permanent changes. No phases — money only." }
+	];
+
+	setup.site = function (id) {
+		for (var i = 0; i < setup.sites.length; i++) if (setup.sites[i].id === id) return setup.sites[i];
+		return null;
+	};
+
+	setup.siteAct = function (id) {
+		if (id === "gym") {
+			if (!setup.spend(15)) return "The front desk wants $15 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("strength", 2); setup.raise("looks", 1);
+			return "You take the heavy bar off the rack and put it back down again. <b>Strength +2</b>, <b>Looks +1</b>. (−$15)";
+		}
+		if (id === "library") {
+			setup.advanceTime(1);
+			setup.raise("brains", 2);
+			return "Two hours in the stacks. Some of it sticks. <b>Intellect +2</b>.";
+		}
+		if (id === "salon") {
+			if (!setup.spend(150)) return "The chair is $150 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("looks", 3);
+			return "Cut, colour, tailored to the shoulder. <b>Looks +3</b>. (−$150)";
+		}
+		if (id === "cafe") {
+			if (!setup.spend(15)) return "A flat white is $15 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("charisma", 2);
+			return "You work the room like you own it. <b>Charisma +2</b>. (−$15)";
+		}
+		if (id === "club") {
+			if (!setup.spend(60)) return "The bouncer wants $60 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("fame", 3);
+			return "Seen, photographed, in. <b>Popularity +3</b>. (−$60)";
+		}
+		return "";
+	};
+
+	/* ================================================================== *
+	 * Women
+	 * ================================================================== */
+
+	setup.girls = [
+		{ id: "mira",  name: "Mira",  tier: 1, req: 16, img: "gold_jewelry.jpg", by: "morenamitch", pid: "mintcreamthunderoushatchetfish",
+			where: "Café Lune", blurb: "Barista. Gold at her throat and a look that says she has heard every line before yours." },
+		{ id: "tessa", name: "Tessa", tier: 2, req: 28, img: "pinup_flower.jpg", by: "michellemidnight", pid: "forestgreenmediocregrassspider",
+			where: "Velvet Room", blurb: "Stylist with a flower in her hair and a soft spot for men who take care of themselves." },
+		{ id: "june",  name: "June",  tier: 2, req: 34, img: "field_sunset.jpg", by: "onyxt", pid: "prizeultimateicterinewarbler",
+			where: "the park", blurb: "Stretches on the lawn at sunset, watches the skyline, and doesn't look twice at anyone who isn't somebody." },
+		{ id: "nyx",   name: "Nyx",   tier: 3, req: 46, img: "nymph_sunset.jpg", by: "formissfoxx", pid: "extrasmalldifferentneontetra",
+			where: "Club Nocturne", blurb: "Shoots fashion in the woods at dusk. Says she likes men who are worth photographing." },
+		{ id: "sable", name: "Sable", tier: 4, req: 60, img: "elf_fantasy_bedroom.jpg", by: "formissfoxx", pid: "adolescentstrongbrant",
+			where: "Thornhollow Models", blurb: "The face on the agency's poster. She only dates men with a roster.",
+			lock: function () { return State.variables.biz.agency ? null : "Sable only dates men with an agency."; } },
+		{ id: "rei",   name: "Rei",   tier: 4, req: 70, img: "fantasy_3d.jpg", by: "wongkex", pid: "distinctearnestgrasshopper",
+			where: "streamer parties", blurb: "Streams in costume, half a million followers, and a stare that measures your bank account.",
+			lock: function () { return State.variables.s.fame >= 50 ? null : "Rei doesn't get out of bed for less than 50 popularity."; } },
+		{ id: "isla",  name: "Isla",  tier: 5, req: 84, img: "ice_queen.jpg", by: "gothic_ai", pid: "productivejadeddesertpupfish",
+			where: "City Hall circles", blurb: "Isla Winter. Old money, a seat on every board, and a frost in the voice that makes men chairmen.",
+			lock: function () { return State.variables.biz.politician ? null : "Isla Winter doesn't look at men without a city."; } }
+	];
+
+	setup.girl = function (id) {
+		for (var i = 0; i < setup.girls.length; i++) if (setup.girls[i].id === id) return setup.girls[i];
+		return null;
+	};
+
+	setup.girlState = function (id) {
+		var v = State.variables;
+		if (!v.girls[id]) v.girls[id] = { heat: 0, laid: false };
+		return v.girls[id];
+	};
+
+	setup.girlLock = function (g) { return g.lock ? g.lock() : null; };
+
+	setup.girlAct = function (id, act) {
+		var v = State.variables, g = setup.girl(id), st = setup.girlState(id), appeal = setup.appeal();
+		var lock = setup.girlLock(g);
+		if (lock) return lock;
+
+		if (act === "talk") {
+			setup.advanceTime(1);
+			if (appeal < g.req) {
+				st.heat = clamp(st.heat + 2, 0, 100);
+				return g.name + " is polite, but her eyes keep drifting to the door. <b>+2 interest</b> — she wants a man at Appeal " + g.req + " and you're at " + appeal + ".";
+			}
+			var inc = 8 + Math.round(setup.stat("charisma") / 12) + Math.round((appeal - g.req) / 6);
+			st.heat = clamp(st.heat + inc, 0, 100);
+			return "You talk and she stays in the conversation a little longer than she needs to. <b>+" + inc + " interest</b>.";
+		}
+
+		if (act === "date") {
+			var cost = g.tier * 60 + 40;
+			if (!setup.spend(cost)) return "A night out with " + g.name + " runs " + setup.money(cost) + " — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(2);
+			if (appeal < g.req) {
+				st.heat = clamp(st.heat + 4, 0, 100);
+				return "She spends the evening on her phone. <b>+4 interest</b>, " + setup.money(cost) + " gone — she wants Appeal " + g.req + ".";
+			}
+			var inc2 = 14 + Math.round(setup.stat("charisma") / 14) + g.tier * 2 + Math.round((appeal - g.req) / 10);
+			st.heat = clamp(st.heat + inc2, 0, 100);
+			return "Dinner, then the rooftop, the city all gold below. <b>+" + inc2 + " interest</b> (−" + setup.money(cost) + ").";
+		}
+
+		return "";
+	};
+
+	setup.bed = function (id) {
+		var v = State.variables, g = setup.girl(id), st = setup.girlState(id);
+		if (setup.girlLock(g)) return { ok: false, msg: setup.girlLock(g) };
+		if (setup.appeal() < g.req) return { ok: false, msg: "She smiles at the door. \"Not yet. Come back when you're worth more.\" (Appeal " + g.req + " needed.)" };
+		if (st.heat < 100) return { ok: false, msg: "She slips out of reach — not yet. (Interest 100 needed.)" };
+		setup.advanceTime(1);
+		var first = !st.laid;
+		st.laid = true;
+		var f = g.tier * 3;
+		v.s.fame = clamp(v.s.fame + f, 0, 100);
+		return { ok: true, first: first, fame: f };
+	};
+
+	/* ================================================================== *
+	 * HTML builders
+	 * ================================================================== */
+
+	setup.creditHTML = function (by, pid) {
+		return '<span class="tile-credit"><a href="https://www.redgifs.com/watch/' + pid
+			+ '" target="_blank" rel="noopener noreferrer">📷 @' + by + '</a></span>';
+	};
+
+	setup.banner = function (artKey, cap) {
+		var a = setup.art[artKey];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption>' + (cap ? '<span class="banner-title">' + cap + '</span>' : "")
+			+ setup.creditHTML(a.by, a.pid) + '</figcaption></figure>';
+	};
+
+	setup.tile = function (o) {
+		return '<div class="tile' + (o.locked ? " tile-locked" : "") + '">'
+			+ '<a class="tile-link link-internal" data-passage="' + o.passage + '" role="button" tabindex="0">'
+			+ '<span class="tile-img"><img loading="lazy" src="media/' + o.img + '" alt=""></span>'
+			+ '<span class="tile-body">'
+			+ '<span class="tile-title">' + o.title + '</span>'
+			+ (o.sub ? '<span class="tile-sub">' + o.sub + '</span>' : "")
+			+ (o.badge ? '<span class="tile-badge">' + o.badge + '</span>' : "")
+			+ '</span></a>'
+			+ (o.credit ? setup.creditHTML(o.credit.by, o.credit.pid) : "")
 			+ '</div>';
 	};
 
-	setup.level = function () {
-		return State.variables.cfg.contentLevel;
+	setup.siteTilesHTML = function () {
+		var out = "";
+		setup.sites.forEach(function (s) {
+			var a = setup.art[s.art];
+			out += setup.tile({ passage: s.passage, img: a.img, title: s.title, sub: s.sub, credit: { by: a.by, pid: a.pid } });
+		});
+		return '<div class="tile-grid">' + out + '</div>';
 	};
 
-	setup.contentLabel = function () {
-		return CONTENT_LABELS[setup.level()] || "?";
+	setup.bizTilesHTML = function () {
+		var v = State.variables, out = "";
+		setup.bizIds.forEach(function (id) {
+			var b = setup.biz[id], a = setup.art[b.art];
+			var badge = v.biz[id] ? "owned" : (b.req() ? "ready — " + (b.cost ? setup.money(b.cost) : "free") : "locked");
+			out += setup.tile({
+				passage: "biz_" + id, img: a.img, title: b.name, sub: b.tag,
+				badge: badge, locked: !v.biz[id] && !b.req(), credit: { by: a.by, pid: a.pid }
+			});
+		});
+		return '<div class="tile-grid">' + out + '</div>';
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Toasts — floating stat-change notifications
-	 * ------------------------------------------------------------------ *
-	 * Linked with `<<link>>` bodies the output is discarded, so inline
-	 * markup would be invisible. Toasts are DOM elements outside the
-	 * passage, therefore they survive both link bodies and navigation.
-	 */
+	setup.girlTile = function (g) {
+		var st = setup.girlState(g.id), appeal = setup.appeal(), lock = setup.girlLock(g);
+		var badge = st.laid ? "♥ yours" : (appeal >= g.req ? "within reach" : "out of reach");
+		return '<div class="tile' + (lock ? " tile-locked" : "") + '">'
+			+ '<a class="tile-link link-internal" data-passage="girl_' + g.id + '" role="button" tabindex="0">'
+			+ '<span class="tile-img"><img loading="lazy" src="media/' + g.img + '" alt=""></span>'
+			+ '<span class="tile-body">'
+			+ '<span class="tile-title">' + g.name + '</span>'
+			+ '<span class="tile-sub">' + setup.TIER_LABELS[g.tier] + ' · ' + g.where + '</span>'
+			+ '<span class="tile-sub">' + (lock ? lock : ("wants Appeal " + g.req + " · you " + appeal)) + '</span>'
+			+ '<span class="heat-bar"><span class="heat-fill" style="width:' + st.heat + '%"></span></span>'
+			+ '<span class="tile-badge">' + badge + '</span>'
+			+ '</span></a>' + setup.creditHTML(g.by, g.pid) + '</div>';
+	};
+
+	setup.womenTilesHTML = function () {
+		var out = "";
+		setup.girls.forEach(function (g) { out += setup.girlTile(g); });
+		return '<div class="tile-grid">' + out + '</div>';
+	};
+
+	setup.girlHero = function (id) {
+		var g = setup.girl(id), st = setup.girlState(id), appeal = setup.appeal(), lock = setup.girlLock(g);
+		return '<div class="girl-hero">'
+			+ '<div class="girl-photo"><img src="media/' + g.img + '" alt=""></div>'
+			+ '<div class="girl-info">'
+			+ '<h2>' + g.name + '</h2>'
+			+ '<div class="girl-tier">' + setup.TIER_LABELS[g.tier] + ' · ' + g.where + '</div>'
+			+ '<p>' + g.blurb + '</p>'
+			+ '<div class="kv"><span>Appeal she wants</span><b>' + g.req + '</b></div>'
+			+ '<div class="kv"><span>Your appeal</span><b>' + appeal + '</b></div>'
+			+ '<div class="kv"><span>Interest</span><b>' + st.heat + '%</b></div>'
+			+ '<div class="heat-bar big"><span class="heat-fill" style="width:' + st.heat + '%"></span></div>'
+			+ (st.laid ? '<p class="muted">She has already had you. She will have you again.</p>' : "")
+			+ (lock ? '<div class="notice">' + lock + '</div>' : "")
+			+ '</div></div>'
+			+ '<div class="tile-credit-row">' + setup.creditHTML(g.by, g.pid) + '</div>';
+	};
+
+	setup.statRow = function (label, key, max, unit) {
+		var base = State.variables.s[key], eff = setup.stat(key), b = eff - base;
+		var fill = max == null ? clamp((eff - 150) / 65 * 100, 0, 100) : clamp(eff / max * 100, 0, 100);
+		return '<div class="stat-row"><span class="stat-label">' + label + '</span>'
+			+ '<span class="stat-bar"><span class="stat-fill ' + key + '" style="width:' + fill + '%"></span></span>'
+			+ '<span class="stat-num">' + eff + (unit ? " " + unit : "") + (b ? '<em class="buff">+' + b + '</em>' : "") + '</span></div>';
+	};
+
+	setup.profileHTML = function () {
+		var v = State.variables;
+		var out = '<div class="profile">'
+			+ '<div class="appeal-box"><div class="appeal-num">' + setup.appeal() + '</div>'
+			+ '<div class="appeal-label">APPEAL</div><div class="ladder">' + setup.ladder() + '</div></div>'
+			+ '<div class="stat-list">'
+			+ setup.statRow("Looks", "looks", 100)
+			+ setup.statRow("Height", "height", null, "cm")
+			+ setup.statRow("Strength", "strength", 100)
+			+ setup.statRow("Intellect", "brains", 100)
+			+ setup.statRow("Charisma", "charisma", 100)
+			+ setup.statRow("Popularity", "fame", 100)
+			+ '</div></div>';
+		out += '<div class="wallet-row"><span class="wallet">' + setup.money(v.s.money) + '</span>'
+			+ (v.today && v.today.income ? '<span class="muted">overnight takings ' + setup.money(v.today.income) + '</span>' : "")
+			+ '</div>';
+		if (v.buffs.length) {
+			out += '<ul class="buff-list">';
+			v.buffs.forEach(function (b) {
+				out += '<li><b>' + b.label + '</b> +' + b.amount + ' ' + (STAT_LABELS[b.stat] || b.stat) + ' · ' + (b.until - setup.now()) + ' phases left</li>';
+			});
+			out += '</ul>';
+		}
+		return out;
+	};
+
+	setup.miniStatsHTML = function () {
+		var v = State.variables;
+		return '<span class="mini-item">Appeal <b>' + setup.appeal() + '</b></span>'
+			+ '<span class="mini-item">' + setup.money(v.s.money) + '</span>'
+			+ '<span class="mini-item">Popularity <b>' + v.s.fame + '</b></span>'
+			+ '<span class="mini-item">' + setup.timeLabel() + '</span>';
+	};
+
+	setup.objectiveHTML = function () {
+		var o = setup.objective();
+		return '<div class="objective"><span class="obj-tag">Next move</span><b>' + o.t + '</b><span>' + o.d + '</span></div>';
+	};
+
+	setup.siteHero = function (id) {
+		var s = setup.site(id), a = setup.art[s.art];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption><span class="banner-title">' + s.title + '</span>' + setup.creditHTML(a.by, a.pid) + '</figcaption></figure>'
+			+ '<p class="muted">' + s.desc + '</p>'
+			+ '<div class="mini-stats" id="mini-stats">' + setup.miniStatsHTML() + '</div>';
+	};
+
+	setup.bizHero = function (id) {
+		var b = setup.biz[id], a = setup.art[b.art];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption><span class="banner-title">' + b.name + '</span>' + setup.creditHTML(a.by, a.pid) + '</figcaption></figure>'
+			+ '<p class="muted">' + b.blurb + '</p>'
+			+ '<div class="kv"><span>Requirement</span><b>' + b.reqText + '</b></div>'
+			+ (b.cost ? '<div class="kv"><span>Cost</span><b>' + setup.money(b.cost) + '</b></div>' : "")
+			+ '<div class="kv"><span>Status</span><b>' + (State.variables.biz[id] ? "owned" : "not yet yours") + '</b></div>'
+			+ '<div class="mini-stats" id="mini-stats">' + setup.miniStatsHTML() + '</div>';
+	};
+
+	/* ================================================================== *
+	 * Toasts (floating DOM notifications, survive link bodies)
+	 * ================================================================== */
 
 	setup.toast = function (text, kind) {
 		var area = document.getElementById("toast-area");
@@ -612,13 +1110,10 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		}, 2200);
 	};
 
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Engine config
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
 
-	// Passages are authored as HTML (<p>, <h3>, ...), so do not let
-	// SugarCube turn every newline into a <br> — it would litter widget
-	// output with empty lines. Write one <p> per paragraph in your prose.
 	Config.passages.nobr = true;
 })();
 /* twine-user-script #2: "Gallery data" */
@@ -671,163 +1166,81 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 		});
 		return '<div class="gallery">' + out.join("") + '</div>';
 	};
-})();</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,100" size="100,100">/* ---------- State ---------- */
-&lt;&lt;set $cfg = {
-	contentLevel: 1,
-	showChanges: true
-}&gt;&gt;
-&lt;&lt;set $player = { name: &quot;Wren&quot;, coin: 12 }&gt;&gt;
+})();</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,100" size="100,100">/* ---------- New game state ---------- */
+&lt;&lt;set $cfg = { contentLevel: 2, showChanges: true }&gt;&gt;
+
+/* Stats. Money is kept raw; everything else is 0-100 except height (cm). */
+&lt;&lt;set $s = { looks: 10, height: 175, strength: 10, brains: 10, charisma: 10, fame: 0, money: 120 }&gt;&gt;
+
 &lt;&lt;set $time = { day: 1, phase: 0 }&gt;&gt;
-&lt;&lt;set $loc = &quot;camp&quot;&gt;&gt;
-&lt;&lt;set $npc = {}&gt;&gt;
-&lt;&lt;set $flags = {}&gt;&gt;
-&lt;&lt;set $seen = {}&gt;&gt;
-
-/* ---------- Cast ----------
- * aff / trust / desire all run 0..100. Relationship stage is derived from aff.
- * Add a character: copy a line, change the id, and add a Journal entry in
- * 04_ui.twee if you want them listed there (Journal auto-lists $npc).
- */
-&lt;&lt;run setup.addNPC(&quot;lyra&quot;, {
-	name: &quot;Lyra&quot;, title: &quot;the Apothecary&quot;,
-	aff: 15, trust: 5, desire: 0,
-	note: &quot;Tends the apothecary on the east row. Sharp-tongued, sleepless, kind in ways she hides.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.addNPC(&quot;korrin&quot;, {
-	name: &quot;Korrin&quot;, title: &quot;the Sellsword&quot;,
-	aff: 5, trust: 0, desire: 0,
-	note: &quot;Hired blade wintering in Thornhollow. Drills alone in the market yard every morning.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.addNPC(&quot;mirelle&quot;, {
-	name: &quot;Mirelle&quot;, title: &quot;Priestess of the Hearth&quot;,
-	aff: 0, trust: 10, desire: 0,
-	note: &quot;Keeps the chapel&#39;s night vigil. Listens more than she speaks.&quot;
-})&gt;&gt;
-
-/* ---------- Scenes ----------
- * Each entry points at a passage with the SAME NAME as the id.
- * loc: where it appears. phases: 0 Morning, 1 Afternoon, 2 Evening, 3 Night.
- * once: &quot;day&quot; = playable once per day; &quot;game&quot; = once per playthrough.
- */
-&lt;&lt;run setup.scene(&quot;scene_lyra_shop&quot;, {
-	loc: &quot;apothecary&quot;, title: &quot;Visit Lyra&#39;s shop&quot;, phases: [0, 1, 2],
-	weight: 3, npc: &quot;lyra&quot;,
-	desc: &quot;Lavender, copper, and a woman pretending not to be pleased to see you.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.scene(&quot;scene_lyra_close&quot;, {
-	loc: &quot;apothecary&quot;, title: &quot;The back room, after hours&quot;, phases: [2, 3],
-	weight: 2, npc: &quot;lyra&quot;, once: &quot;day&quot;,
-	req: function () { return State.variables.npc.lyra.aff &gt;= 40; },
-	desc: &quot;The lamp is low and she hasn&#39;t asked you to leave.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.scene(&quot;scene_korrin_spar&quot;, {
-	loc: &quot;market&quot;, title: &quot;Watch Korrin drill&quot;, phases: [0, 1],
-	weight: 2, npc: &quot;korrin&quot;,
-	desc: &quot;A sellsword, a practice post, and an audience he did not ask for.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.scene(&quot;scene_mirelle_vigil&quot;, {
-	loc: &quot;chapel&quot;, title: &quot;The night vigil&quot;, phases: [3],
-	weight: 1, npc: &quot;mirelle&quot;, once: &quot;day&quot;,
-	desc: &quot;Candlelight, silence, and a priestess who knows you&#39;re there.&quot;
-})&gt;&gt;
-&lt;&lt;run setup.scene(&quot;scene_camp_fire&quot;, {
-	loc: &quot;camp&quot;, title: &quot;Sit by the fire&quot;, phases: [2, 3],
-	weight: 1, once: &quot;day&quot;,
-	desc: &quot;Let the day settle. Think about who you&#39;re becoming here.&quot;
-})&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="Widgets" tags="widget" position="225,100" size="100,100">/* ===================================================================== *
- * WIDGETS — invoke these from passages:
- *   &lt;&lt;hud&gt;&gt;
- *   &lt;&lt;aff &quot;lyra&quot; 5&gt;&gt;           &lt;&lt;stat &quot;lyra&quot; &quot;desire&quot; 8&gt;&gt;
- *   &lt;&lt;lvl 2&gt;&gt;explicit text&lt;&lt;/lvl&gt;&gt;
- *   &lt;&lt;npcCard &quot;lyra&quot;&gt;&gt;
- *   &lt;&lt;encounters&gt;&gt;    &lt;&lt;wander&gt;&gt;
- *   &lt;&lt;advance 1&gt;&gt;     &lt;&lt;rest&gt;&gt;
+&lt;&lt;set $buffs = []&gt;&gt;
+&lt;&lt;set $biz = { influencer: false, broker: false, agency: false, politician: false }&gt;&gt;
+&lt;&lt;set $girls = {}&gt;&gt;
+&lt;&lt;set $flags = { models: 0 }&gt;&gt;
+&lt;&lt;set $today = { income: 0 }&gt;&gt;
+&lt;&lt;set $cur = &quot;mira&quot;&gt;&gt;
+&lt;&lt;set $flash = &quot;&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="2" name="Widgets" tags="widget" position="225,100" size="100,100">/* ===================================================================== *
+ * WIDGETS
+ *   &lt;&lt;hud&gt;&gt;                                day / appeal / money / fame
+ *   &lt;&lt;lvl 2&gt;&gt;explicit text&lt;&lt;/lvl&gt;&gt;        content-level gating
+ *   &lt;&lt;flash&gt;&gt;                              one-shot action message
+ *   &lt;&lt;act &quot;gym&quot;&gt;&gt;                          site action (re-renders passage)
+ *   &lt;&lt;bact &quot;post&quot;&gt;&gt;                        business action
+ *   &lt;&lt;power &quot;glamour&quot;&gt;&gt;                    buy a power
+ *   &lt;&lt;gact &quot;mira&quot; &quot;talk&quot;&gt;&gt;                 talk / date with a woman
+ *   &lt;&lt;rest&gt;&gt;   &lt;&lt;advance 1&gt;&gt;
+ *
+ * Action widgets set $flash and re-render the current passage, so every
+ * number on the page (buttons, bars, prices) updates at once.
  * ===================================================================== */
 
-/* ---- HUD: day / phase / content level / coin ---- */
 &lt;&lt;widget &quot;hud&quot;&gt;&gt;
 	&lt;div class=&quot;hud&quot;&gt;
 		&lt;span class=&quot;hud-time&quot;&gt;&lt;&lt;= setup.timeLabel()&gt;&gt;&lt;/span&gt;
 		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
-		&lt;span class=&quot;hud-level&quot;&gt;&lt;&lt;= setup.contentLabel()&gt;&gt;&lt;/span&gt;
+		&lt;span class=&quot;hud-appeal&quot;&gt;Appeal &lt;&lt;= setup.appeal()&gt;&gt;&lt;/span&gt;
 		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
-		&lt;span class=&quot;hud-coin&quot;&gt;&lt;&lt;= $player.coin&gt;&gt; coin&lt;/span&gt;
+		&lt;span class=&quot;hud-coin&quot;&gt;&lt;&lt;= setup.money($s.money)&gt;&gt;&lt;/span&gt;
+		&lt;span class=&quot;hud-sep&quot;&gt;◆&lt;/span&gt;
+		&lt;span class=&quot;hud-level&quot;&gt;★ &lt;&lt;= $s.fame&gt;&gt;&lt;/span&gt;
 	&lt;/div&gt;
 &lt;&lt;/widget&gt;&gt;
 
-/* ---- aff / stat: clamped change + floating toast ---- */
-&lt;&lt;widget &quot;aff&quot;&gt;&gt;
-	&lt;&lt;set _id = $args[0], _amt = $args[1]&gt;&gt;
-	&lt;&lt;set _delta = setup.adjust(_id, &quot;aff&quot;, _amt)&gt;&gt;
-	&lt;&lt;set _n = setup.npc(_id)&gt;&gt;
-	&lt;&lt;if _delta neq 0 and $cfg.showChanges and _n&gt;&gt;
-		&lt;&lt;run setup.toast(&quot;♥ &quot; + _n.name + &quot; &quot; + (_delta &gt; 0 ? &quot;+&quot; : &quot;&quot;) + _delta, _delta &gt; 0 ? &quot;up&quot; : &quot;down&quot;)&gt;&gt;
-	&lt;&lt;/if&gt;&gt;
-&lt;&lt;/widget&gt;&gt;
-
-&lt;&lt;widget &quot;stat&quot;&gt;&gt;
-	&lt;&lt;set _id = $args[0], _stat = $args[1], _amt = $args[2]&gt;&gt;
-	&lt;&lt;set _delta = setup.adjust(_id, _stat, _amt)&gt;&gt;
-	&lt;&lt;set _n = setup.npc(_id)&gt;&gt;
-	&lt;&lt;if _delta neq 0 and $cfg.showChanges and _n&gt;&gt;
-		&lt;&lt;run setup.toast(setup.STAT_ICONS[_stat] + &quot; &quot; + _n.name + &quot; &quot; + (_delta &gt; 0 ? &quot;+&quot; : &quot;&quot;) + _delta, _delta &gt; 0 ? &quot;up&quot; : &quot;down&quot;)&gt;&gt;
-	&lt;&lt;/if&gt;&gt;
-&lt;&lt;/widget&gt;&gt;
-
-/* ---- Content gating: only show the body at or above a content level ----
- * Usage:  &lt;&lt;lvl 2&gt;&gt;...explicit passage text...&lt;&lt;/lvl&gt;&gt;
- * Level 3 text is also shown when the player has picked 3. If you write no
- * level-3 variant, &lt;&lt;lvl 2&gt;&gt; covers level 3 for you.
- */
+/* ---- Content gating: only show the body at or above a content level ---- */
 &lt;&lt;widget &quot;lvl&quot; container&gt;&gt;
 	&lt;&lt;if $cfg.contentLevel gte $args[0]&gt;&gt;
 		&lt;&lt;= _contents&gt;&gt;
 	&lt;&lt;/if&gt;&gt;
 &lt;&lt;/widget&gt;&gt;
 
-/* ---- NPC card with bars ---- */
-&lt;&lt;widget &quot;npcCard&quot;&gt;&gt;
-	&lt;&lt;set _n = setup.npc($args[0])&gt;&gt;
-	&lt;&lt;if _n&gt;&gt;
-		&lt;div class=&quot;npc-card&quot;&gt;
-			&lt;div class=&quot;npc-top&quot;&gt;
-				&lt;span class=&quot;npc-name&quot;&gt;&lt;&lt;= _n.name&gt;&gt;&lt;/span&gt;
-				&lt;span class=&quot;npc-title&quot;&gt;&lt;&lt;= _n.title&gt;&gt;&lt;/span&gt;
-				&lt;span class=&quot;npc-stage&quot;&gt;&lt;&lt;= setup.stageLabel(_n)&gt;&gt;&lt;/span&gt;
-			&lt;/div&gt;
-			&lt;&lt;for _stat range [&quot;aff&quot;, &quot;trust&quot;, &quot;desire&quot;]&gt;&gt;
-				&lt;&lt;= setup.barHTML(_n, _stat)&gt;&gt;
-			&lt;&lt;/for&gt;&gt;
-			&lt;&lt;if _n.note neq &quot;&quot;&gt;&gt;&lt;p class=&quot;npc-note&quot;&gt;&lt;&lt;= _n.note&gt;&gt;&lt;/p&gt;&lt;&lt;/if&gt;&gt;
-		&lt;/div&gt;
-	&lt;&lt;/if&gt;&gt;
+/* ---- One-shot result of the last action ---- */
+&lt;&lt;widget &quot;flash&quot;&gt;&gt;
+	&lt;&lt;if $flash&gt;&gt;&lt;div class=&quot;notice&quot;&gt;&lt;&lt;= $flash&gt;&gt;&lt;/div&gt;&lt;&lt;set $flash = &quot;&quot;&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;/widget&gt;&gt;
 
-/* ---- Encounter list: every scene available where the player is ---- */
-&lt;&lt;widget &quot;encounters&quot;&gt;&gt;
-	&lt;&lt;set _list = setup.availableScenes($loc)&gt;&gt;
-	&lt;&lt;if _list.length gt 0&gt;&gt;
-		&lt;div class=&quot;encounters&quot;&gt;
-			&lt;&lt;for _s range _list&gt;&gt;
-				&lt;div class=&quot;encounter-row&quot;&gt;
-					&lt;&lt;link _s.title _s.id&gt;&gt;&lt;&lt;/link&gt;&gt;
-					&lt;&lt;if _s.desc neq &quot;&quot;&gt;&gt;&lt;span class=&quot;encounter-desc&quot;&gt;&lt;&lt;= _s.desc&gt;&gt;&lt;/span&gt;&lt;&lt;/if&gt;&gt;
-				&lt;/div&gt;
-			&lt;&lt;/for&gt;&gt;
-		&lt;/div&gt;
-	&lt;&lt;else&gt;&gt;
-		&lt;p class=&quot;muted&quot;&gt;Nothing stirs here right now.&lt;/p&gt;
-	&lt;&lt;/if&gt;&gt;
+/* ---- Action widgets ---- */
+&lt;&lt;widget &quot;act&quot;&gt;&gt;
+	&lt;&lt;set $flash = setup.siteAct($args[0])&gt;&gt;
+	&lt;&lt;set _here = State.passage&gt;&gt;
+	&lt;&lt;goto _here&gt;&gt;
 &lt;&lt;/widget&gt;&gt;
 
-/* ---- Wander: weighted random encounter at the current location ---- */
-&lt;&lt;widget &quot;wander&quot;&gt;&gt;
-	&lt;&lt;set _s = setup.pickScene($loc)&gt;&gt;
-	&lt;&lt;if _s&gt;&gt;
-		&lt;&lt;goto _s.id&gt;&gt;
-	&lt;&lt;else&gt;&gt;
-		&lt;p class=&quot;muted&quot;&gt;Nothing stirs here right now.&lt;/p&gt;
-	&lt;&lt;/if&gt;&gt;
+&lt;&lt;widget &quot;bact&quot;&gt;&gt;
+	&lt;&lt;set $flash = setup.bizAct($args[0])&gt;&gt;
+	&lt;&lt;set _here = State.passage&gt;&gt;
+	&lt;&lt;goto _here&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;power&quot;&gt;&gt;
+	&lt;&lt;set $flash = setup.buyPower($args[0])&gt;&gt;
+	&lt;&lt;set _here = State.passage&gt;&gt;
+	&lt;&lt;goto _here&gt;&gt;
+&lt;&lt;/widget&gt;&gt;
+
+&lt;&lt;widget &quot;gact&quot;&gt;&gt;
+	&lt;&lt;set $flash = setup.girlAct($args[0], $args[1])&gt;&gt;
+	&lt;&lt;set _here = State.passage&gt;&gt;
+	&lt;&lt;goto _here&gt;&gt;
 &lt;&lt;/widget&gt;&gt;
 
 /* ---- Time helpers ---- */
@@ -839,21 +1252,35 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 	&lt;&lt;run setup.rest()&gt;&gt;
 &lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="3" name="StoryCaption" tags="" position="350,100" size="100,100">&lt;&lt;hud&gt;&gt;
 &lt;div class=&quot;side-nav&quot;&gt;
-	&lt;&lt;link &quot;Journal&quot;&gt;&gt;&lt;&lt;goto &quot;Journal&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;⌂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Your Empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Profile&quot;&gt;&gt;&lt;&lt;goto &quot;Journal&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Gallery&quot;&gt;&gt;&lt;&lt;goto &quot;Gallery&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Content level&quot;&gt;&gt;&lt;&lt;goto &quot;Content&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;&lt;link &quot;Writer&#39;s guide&quot;&gt;&gt;&lt;&lt;goto &quot;Guide&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="PassageHeader" tags="" position="475,100" size="100,100">&lt;&lt;run setup.onPassage()&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="Journal" tags="" position="600,100" size="100,100">&lt;h2&gt;Journal&lt;/h2&gt;
-&lt;p class=&quot;muted&quot;&gt;Who is in your orbit, and where you stand with them.&lt;/p&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="PassageHeader" tags="" position="475,100" size="100,100">&lt;&lt;if State.passage isnot &quot;Home&quot; and State.passage isnot &quot;Start&quot;&gt;&gt;
+	&lt;div class=&quot;home-fab&quot;&gt;&lt;&lt;link &quot;⌂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="5" name="Journal" tags="" position="600,100" size="100,100">&lt;h2&gt;Profile&lt;/h2&gt;
+&lt;&lt;= setup.profileHTML()&gt;&gt;
 
-&lt;&lt;for _id range Object.keys($npc)&gt;&gt;
-	&lt;&lt;npcCard _id&gt;&gt;
-&lt;&lt;/for&gt;&gt;
+&lt;h3&gt;Holdings&lt;/h3&gt;
+&lt;ul class=&quot;holdings&quot;&gt;
+	&lt;&lt;for _id range setup.bizIds&gt;&gt;
+		&lt;&lt;set _b = setup.biz[_id]&gt;&gt;
+		&lt;li&gt;&lt;b&gt;&lt;&lt;= _b.name&gt;&gt;&lt;/b&gt; — &lt;&lt;if $biz[_id]&gt;&gt;owned &lt;&lt;else&gt;&gt;locked (needs &lt;&lt;= _b.reqText&gt;&gt;)&lt;&lt;/if&gt;&gt;&lt;/li&gt;
+	&lt;&lt;/for&gt;&gt;
+&lt;/ul&gt;
 
-&lt;p class=&quot;muted&quot;&gt;Stages unlock at Affection 0 Stranger · 20 Acquaintance · 40 Friend · 60 Close · 80 Lover.&lt;/p&gt;
+&lt;h3&gt;Women&lt;/h3&gt;
+&lt;ul class=&quot;holdings&quot;&gt;
+	&lt;&lt;for _g range setup.girls&gt;&gt;
+		&lt;li&gt;&lt;b&gt;&lt;&lt;= _g.name&gt;&gt;&lt;/b&gt; — &lt;&lt;= setup.TIER_LABELS[_g.tier]&gt;&gt; · wants Appeal &lt;&lt;= _g.req&gt;&gt; · interest &lt;&lt;= setup.girlState(_g.id).heat&gt;&gt;%&lt;&lt;if setup.girlState(_g.id).laid&gt;&gt; · ♥ yours&lt;&lt;/if&gt;&gt;&lt;/li&gt;
+	&lt;&lt;/for&gt;&gt;
+&lt;/ul&gt;
 
 &lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="Content" tags="" position="725,100" size="100,100">&lt;h2&gt;Content level&lt;/h2&gt;
-&lt;p&gt;How explicit should intimate scenes be written? This is saved with your playthrough.&lt;/p&gt;
+&lt;p&gt;How explicit should the intimate scenes be written? Saved with your playthrough.&lt;/p&gt;
 
 &lt;div class=&quot;content-list&quot;&gt;
 	&lt;div class=&quot;content-option&quot;&gt;
@@ -876,289 +1303,260 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 &lt;p class=&quot;muted&quot;&gt;Where no level-3 text exists, level-2 text is shown.&lt;/p&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Stat-change toasts&quot;&gt;&gt;
-		&lt;&lt;set $cfg.showChanges = !$cfg.showChanges&gt;&gt;
-		&lt;&lt;goto &quot;Content&quot;&gt;&gt;
-	&lt;&lt;/link&gt;&gt;
-	&lt;span class=&quot;tag&quot;&gt;&lt;&lt;if $cfg.showChanges&gt;&gt;on&lt;&lt;else&gt;&gt;off&lt;&lt;/if&gt;&gt;&lt;/span&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;choices&quot;&gt;
 	&lt;&lt;link &quot;Restart the story&quot;&gt;&gt;&lt;&lt;run UI.restart()&gt;&gt;&lt;&lt;/link&gt;&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="7" name="Guide" tags="" position="850,100" size="100,100">&lt;h2&gt;Writer&#39;s guide&lt;/h2&gt;
-&lt;p class=&quot;muted&quot;&gt;Everything the engine gives you, in one place. Delete or rewrite this passage before shipping. Code below is entity-escaped so it displays instead of running.&lt;/p&gt;
+&lt;p class=&quot;muted&quot;&gt;The whole engine in one page. Rewrite or delete it before shipping.&lt;/p&gt;
 
-&lt;h3&gt;Adding a character&lt;/h3&gt;
-&lt;pre&gt;&amp;lt;&amp;lt;run setup.addNPC(&quot;seren&quot;, { name: &quot;Seren&quot;, title: &quot;the Huntress&quot;, aff: 0, trust: 0, desire: 0 })&gt;&gt;&lt;/pre&gt;
-
-&lt;h3&gt;Adding a scene&lt;/h3&gt;
-&lt;pre&gt;&amp;lt;&amp;lt;run setup.scene(&quot;scene_seren_hunt&quot;, {
-	loc: &quot;market&quot;,                 &amp;#47;&amp;#47; must match &amp;#36;loc of the location passage
-	title: &quot;Seren&#39;s hunt&quot;,
-	phases: [0, 1],                &amp;#47;&amp;#47; 0 Morning, 1 Afternoon, 2 Evening, 3 Night
-	weight: 2,                     &amp;#47;&amp;#47; random-pick weight
-	once: &quot;day&quot;,                   &amp;#47;&amp;#47; &quot;day&quot; | &quot;game&quot; | omit for repeatable
-	npc: &quot;seren&quot;,
-	desc: &quot;Short blurb in the encounter list.&quot;,
-	req: function () { return State.variables.npc.seren.aff &gt;= 20; }
-})&gt;&gt;
-
-— passage: scene_seren_hunt —
-&amp;lt;p&gt;...scene prose...&amp;lt;/p&gt;
-&amp;lt;&amp;lt;aff &quot;seren&quot; 5&gt;&gt;
-&amp;lt;&amp;lt;stat &quot;seren&quot; &quot;desire&quot; 3&gt;&gt;
-&amp;lt;&amp;lt;lvl 2&gt;&gt;&amp;lt;p&gt;...explicit variant...&amp;lt;/p&gt;&amp;lt;&amp;lt;/lvl&gt;&gt;
-&amp;lt;&amp;lt;link &quot;◂ Back to camp&quot;&gt;&gt;&amp;lt;&amp;lt;goto &quot;Hub&quot;&gt;&gt;&amp;lt;&amp;lt;/link&gt;&gt;&lt;/pre&gt;
+&lt;h3&gt;Stats &amp;amp; appeal&lt;/h3&gt;
+&lt;p&gt;Looks, Strength, Intellect, Charisma and Popularity run 0–100; Height is cm (150–215); money is raw. &lt;b&gt;Appeal&lt;/b&gt; is derived: 0.30×Looks + 0.15×Charisma + 0.10×Strength + 0.10×Intellect + 0.10×height(162→187cm) + 0.10×wealth($1→$1M) + 0.15×Popularity. Every woman has an Appeal requirement; meet it and she listens, miss it and she doesn&#39;t.&lt;/p&gt;
 
 &lt;h3&gt;Macros&lt;/h3&gt;
-&lt;pre&gt;&amp;lt;&amp;lt;aff &quot;lyra&quot; 5&gt;&gt;                       &amp;#47;&amp;#47; affection change + toast
-&amp;lt;&amp;lt;stat &quot;lyra&quot; &quot;desire&quot; 8&gt;&gt;              &amp;#47;&amp;#47; any stat: aff | trust | desire
-&amp;lt;&amp;lt;lvl 2&gt;&gt;text&amp;lt;&amp;lt;/lvl&gt;&gt;                   &amp;#47;&amp;#47; shown only at content level &gt;= 2
-&amp;lt;&amp;lt;lvl 3&gt;&gt;text&amp;lt;&amp;lt;/lvl&gt;&gt;                   &amp;#47;&amp;#47; hardcore-only text
-&amp;lt;&amp;lt;hud&gt;&gt;                                 &amp;#47;&amp;#47; time / content level / coin bar
-&amp;lt;&amp;lt;encounters&gt;&gt;                          &amp;#47;&amp;#47; list scenes available here
-&amp;lt;&amp;lt;wander&gt;&gt;                              &amp;#47;&amp;#47; jump to a random available scene
-&amp;lt;&amp;lt;advance 1&gt;&gt;                           &amp;#47;&amp;#47; push time forward one phase
-&amp;lt;&amp;lt;rest&gt;&gt;                                &amp;#47;&amp;#47; sleep to next morning
-&amp;lt;&amp;lt;npcCard &quot;lyra&quot;&gt;&gt;                      &amp;#47;&amp;#47; character sheet with bars&lt;/pre&gt;
+&lt;pre&gt;&amp;lt;&amp;lt;hud&gt;&gt;                       &amp;#47;&amp;#47; day / appeal / money / popularity
+&amp;lt;&amp;lt;lvl 2&gt;&gt;text&amp;lt;&amp;lt;/lvl&gt;&gt;          &amp;#47;&amp;#47; content-level gated text
+&amp;lt;&amp;lt;act &quot;gym&quot;&gt;&gt;                  &amp;#47;&amp;#47; site action -&gt; #loc-msg + #mini-stats
+&amp;lt;&amp;lt;bact &quot;post&quot;&gt;&gt;                &amp;#47;&amp;#47; business action -&gt; #biz-msg
+&amp;lt;&amp;lt;power &quot;glamour&quot;&gt;&gt;            &amp;#47;&amp;#47; buy a power -&gt; #power-msg
+&amp;lt;&amp;lt;gact &quot;mira&quot; &quot;talk&quot;&gt;&gt;         &amp;#47;&amp;#47; talk / date -&gt; #girl-msg + #girl-hero
+&amp;lt;&amp;lt;rest&gt;&gt;   &amp;lt;&amp;lt;advance 1&gt;&gt;&lt;/pre&gt;
 
-&lt;h3&gt;Story variables&lt;/h3&gt;
-&lt;pre&gt;&amp;#36;player.coin   &amp;#36;time.day   &amp;#36;time.phase   &amp;#36;loc
-&amp;#36;npc.lyra.aff  &amp;#36;npc.lyra.trust  &amp;#36;npc.lyra.desire  &amp;#36;npc.lyra.stage
-&amp;#36;flags.anything   &amp;#47;&amp;#47; your own story flags
-&amp;#36;seen[id]         &amp;#47;&amp;#47; day a scene was last played (used by `once`)&lt;/pre&gt;
+&lt;h3&gt;State&lt;/h3&gt;
+&lt;pre&gt;&amp;#36;s.looks &amp;#36;s.height &amp;#36;s.strength &amp;#36;s.brains &amp;#36;s.charisma &amp;#36;s.fame &amp;#36;s.money
+&amp;#36;biz.influencer &amp;#36;biz.broker &amp;#36;biz.agency &amp;#36;biz.politician
+&amp;#36;buffs (temporary stat buffs, expire with time)
+&amp;#36;girls.mira.heat (0-100) · &amp;#36;girls.mira.laid (bool)
+&amp;#36;time.day &amp;#36;time.phase   &amp;#36;flags.models   &amp;#36;cur (current woman)&lt;/pre&gt;
 
-&lt;h3&gt;Gating a choice&lt;/h3&gt;
-&lt;pre&gt;&amp;lt;&amp;lt;if &amp;#36;npc.lyra.aff gte 60&gt;&gt;
-	&amp;lt;&amp;lt;link &quot;Pull her closer&quot;&gt;&gt;&amp;lt;&amp;lt;aff &quot;lyra&quot; 8&gt;&gt;&amp;lt;&amp;lt;goto &quot;scene_lyra_kiss&quot;&gt;&gt;&amp;lt;&amp;lt;/link&gt;&gt;
-&amp;lt;&amp;lt;else&gt;&gt;
-	&amp;lt;p class=&quot;muted&quot;&gt;Not yet. (Affection 60 needed.)&amp;lt;/p&gt;
-&amp;lt;&amp;lt;/if&gt;&gt;&lt;/pre&gt;
+&lt;h3&gt;Adding a woman&lt;/h3&gt;
+&lt;p&gt;Add an object to &lt;code&gt;setup.girls&lt;/code&gt; in &lt;code&gt;01_script.twee&lt;/code&gt; with id, name, tier 1–5, req (Appeal), img, by, pid, where, blurb, optional lock(). Then add a one-line passage:&lt;/p&gt;
+&lt;pre&gt;girl_seren:
+&amp;lt;&amp;lt;set &amp;#36;cur = &quot;seren&quot;&gt;&gt;&amp;lt;&amp;lt;include &quot;GirlView&quot;&gt;&gt;&lt;/pre&gt;
 
-&lt;h3&gt;Gotchas&lt;/h3&gt;
-&lt;pre&gt;1. Macros (&amp;lt;&amp;lt;=&gt;&gt;) do NOT evaluate inside HTML attributes. Build the
-   attribute string in JS instead (see setup.barHTML).
-2. A &amp;lt;&amp;lt;link&gt;&gt; body runs later, when clicked. Temporary variables
-   (&amp;#95;var) captured in a &amp;lt;&amp;lt;for&gt;&gt; loop are stale by then — use the
-   two-argument form &amp;lt;&amp;lt;link text passage&gt;&gt; or literal values.
-3. Widgets that wrap content need the container keyword:
-   &amp;lt;&amp;lt;widget &quot;name&quot; container&gt;&gt; ... &amp;lt;&amp;lt;= &amp;#95;contents&gt;&gt; &amp;lt;&amp;lt;/widget&gt;&gt;
-4. Output of a &amp;lt;&amp;lt;link&gt;&gt; body is discarded. Use &amp;lt;&amp;lt;goto&gt;&gt;/&amp;lt;&amp;lt;replace&gt;&gt;
-   or setup.toast() for feedback.
-5. Passages are HTML: write one &amp;lt;p&gt; per paragraph (newlines are not
-   converted to &amp;lt;br&gt;).
-6. Text markup: &amp;#47;&amp;#47;italics&amp;#47;&amp;#47; is active even inside &amp;lt;pre&gt;, and
-   &amp;#36;variable prints its value. In code samples escape them as
-   &amp;amp;#36; and &amp;amp;#47;&amp;amp;#47;.&lt;/pre&gt;
+&lt;h3&gt;Adding a power&lt;/h3&gt;
+&lt;pre&gt;{ id: &quot;newp&quot;, name: &quot;Name&quot;, kind: &quot;temp&quot; | &quot;perm&quot;,
+  effects: { looks: 10 }, phases: 8, cost: 500, desc: &quot;...&quot; }&lt;/pre&gt;
+&lt;p&gt;…in &lt;code&gt;setup.powers&lt;/code&gt;, and one row in &lt;code&gt;loc_arcanum&lt;/code&gt; with a buy link.&lt;/p&gt;
+
+&lt;h3&gt;Gotchas (verified)&lt;/h3&gt;
+&lt;pre&gt;1. Macros do NOT evaluate inside HTML attributes — build strings in JS
+   (see setup.statRow / setup.tile).
+2. A &amp;lt;&amp;lt;link&gt;&gt; body runs later; temps from a &amp;lt;&amp;lt;for&gt;&gt; loop are stale
+   by then — use story vars or literal values in link bodies.
+3. Container widgets need the `container` keyword (&amp;#95;contents).
+4. &amp;lt;&amp;lt;link&gt;&gt; body output is discarded — use &amp;lt;&amp;lt;replace&gt;&gt; / &amp;lt;&amp;lt;goto&gt;&gt;.
+5. Passages are HTML (nobr is on): one &amp;lt;p&gt; per paragraph.
+6. &amp;#47;&amp;#47;italics&amp;#47;&amp;#47; and &amp;#36;var printing are active even inside &amp;lt;pre&gt;; escape
+   them as &amp;amp;#36; and &amp;amp;#47;&amp;amp;#47; in code samples.&lt;/pre&gt;
 
 &lt;p&gt;SugarCube docs: &lt;code&gt;https://www.motoslave.net/sugarcube/2/docs/&lt;/code&gt;&lt;/p&gt;
 
 &lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back&quot;&gt;&gt;&lt;&lt;run Engine.backward()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="8" name="Start" tags="" position="975,100" size="100,100">&lt;h1&gt;Thornhollow Nights&lt;/h1&gt;
-&lt;p class=&quot;lede&quot;&gt;An adult fantasy-romance skeleton — engine first, story later.&lt;/p&gt;
+&lt;p class=&quot;lede&quot;&gt;A city that measures you — and pays you back in proportion.&lt;/p&gt;
 
-&lt;p&gt;You come into Thornhollow at dusk with a wet pack and a coin purse that weighs less than you remember. The village sits in the crook of the fae wood: one market yard, one chapel, a row of crooked chimneys, and the smell of woodsmoke against the coming rain.&lt;/p&gt;
-&lt;p&gt;Three faces will matter here. Everything after that is yours to write.&lt;/p&gt;
-&lt;p class=&quot;muted&quot;&gt;Tip: the sidebar has your Journal, content level, and this guide.&lt;/p&gt;
-
-&lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Step off the road&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="9" name="Hub" tags="" position="1100,100" size="100,100">&lt;&lt;hud&gt;&gt;
-&lt;h2&gt;Camp&lt;/h2&gt;
-&lt;p&gt;Your camp is on the village edge, fire banked low. Four phases in a day: Morning, Afternoon, Evening, Night. Travelling somewhere costs one phase.&lt;/p&gt;
-
-&lt;&lt;encounters&gt;&gt;
-
-&lt;h3&gt;Places&lt;/h3&gt;
-&lt;div class=&quot;places&quot;&gt;
-	&lt;&lt;link &quot;The Market&quot;&gt;&gt;
-		&lt;&lt;set $loc = &quot;market&quot;&gt;&gt;
-		&lt;&lt;advance 1&gt;&gt;
-		&lt;&lt;goto &quot;loc_market&quot;&gt;&gt;
-	&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Lyra&#39;s Apothecary&quot;&gt;&gt;
-		&lt;&lt;set $loc = &quot;apothecary&quot;&gt;&gt;
-		&lt;&lt;advance 1&gt;&gt;
-		&lt;&lt;goto &quot;loc_apothecary&quot;&gt;&gt;
-	&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;The Chapel of the Hearth&quot;&gt;&gt;
-		&lt;&lt;set $loc = &quot;chapel&quot;&gt;&gt;
-		&lt;&lt;advance 1&gt;&gt;
-		&lt;&lt;goto &quot;loc_chapel&quot;&gt;&gt;
-	&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;
+&lt;p&gt;You get off the train at Thornhollow with a bag, a phone at 6% battery, and $120. The city is old money and neon: glass towers over cobbled side streets, seven figures at the top of the ladder, and nobody at the bottom who is having a good time.&lt;/p&gt;
+&lt;p&gt;Five numbers decide what Thornhollow thinks of you — &lt;b&gt;Looks, Height, Strength, Intellect, Charisma&lt;/b&gt; — plus the two that decide everything else: &lt;b&gt;money&lt;/b&gt; and &lt;b&gt;popularity&lt;/b&gt;. Chased properly, they add up to one thing the women of this city read at a glance: &lt;b&gt;Appeal&lt;/b&gt;.&lt;/p&gt;
+&lt;p&gt;Four ventures will carry you up: the phone in your hand (influencer), the trading floor (broker), a modeling agency with your name on it, and the chair at City Hall. The old witch in the back of the Arcanum sells shortcuts, temporary and permanent.&lt;/p&gt;
+&lt;p class=&quot;muted&quot;&gt;Four phases a day. Every action has a cost. The sidebar keeps your profile, the women, and your empire.&lt;/p&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Sleep until morning&quot;&gt;&gt;&lt;&lt;rest&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="loc_market" tags="" position="1225,100" size="100,100">&lt;&lt;set $loc = &quot;market&quot;&gt;&gt;
-&lt;&lt;hud&gt;&gt;
-&lt;h3&gt;The Market&lt;/h3&gt;
-&lt;p&gt;A dozen stalls under patched awnings. Fish, turnips, ribbons dyed too bright. Korrin works the yard behind the fishmonger with a practice sword and makes it look like a lesson in patience.&lt;/p&gt;
+	&lt;&lt;link &quot;Step into the city&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="9" name="Home" tags="" position="1100,100" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;= setup.objectiveHTML()&gt;&gt;
+&lt;&lt;= setup.profileHTML()&gt;&gt;
 
-&lt;&lt;encounters&gt;&gt;
+&lt;&lt;= setup.banner(&quot;home&quot;)&gt;&gt;
 
-&lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;if setup.availableScenes($loc).length gt 0&gt;&gt;
-		&lt;&lt;link &quot;Wander&quot;&gt;&gt;&lt;&lt;wander&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;/if&gt;&gt;
-	&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="11" name="loc_apothecary" tags="" position="100,225" size="100,100">&lt;&lt;set $loc = &quot;apothecary&quot;&gt;&gt;
-&lt;&lt;hud&gt;&gt;
-&lt;h3&gt;Lyra&#39;s Apothecary&lt;/h3&gt;
-&lt;p&gt;Bundles hang from every beam — lavender, tansy, something pale you can&#39;t name. A curtain behind the counter hides a back room. The kettle is always just about to boil.&lt;/p&gt;
-
-&lt;&lt;encounters&gt;&gt;
+&lt;h3&gt;Where the day goes&lt;/h3&gt;
+&lt;&lt;= setup.siteTilesHTML()&gt;&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;if setup.availableScenes($loc).length gt 0&gt;&gt;
-		&lt;&lt;link &quot;Wander&quot;&gt;&gt;&lt;&lt;wander&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;/if&gt;&gt;
-	&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="loc_chapel" tags="" position="225,225" size="100,100">&lt;&lt;set $loc = &quot;chapel&quot;&gt;&gt;
-&lt;&lt;hud&gt;&gt;
-&lt;h3&gt;The Chapel of the Hearth&lt;/h3&gt;
-&lt;p&gt;Seven candles on the altar, all lit. By day the chapel is empty and cool; by night it belongs to whoever keeps the vigil.&lt;/p&gt;
-
-&lt;&lt;encounters&gt;&gt;
-
+	&lt;&lt;link &quot;Your Empire — four ventures&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Sleep until morning&quot;&gt;&gt;&lt;&lt;rest&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="loc_gym" tags="" position="1225,100" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;gym&quot;)&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;if setup.availableScenes($loc).length gt 0&gt;&gt;
-		&lt;&lt;link &quot;Wander&quot;&gt;&gt;&lt;&lt;wander&gt;&gt;&lt;&lt;/link&gt;&gt;
-	&lt;&lt;/if&gt;&gt;
-	&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="13" name="scene_lyra_shop" tags="" position="350,225" size="100,100">&lt;h3&gt;Lyra&#39;s Apothecary&lt;/h3&gt;
-&lt;p&gt;The shop smells of dried lavender and, underneath, something sharper — copper, or the rain that never quite dries out of Thornhollow&#39;s stone. Lyra doesn&#39;t look up from her mortar.&lt;/p&gt;
-&lt;p&gt;&quot;If you&#39;ve come to paw at my jars,&quot; she says, &quot;at least buy something first.&quot;&lt;/p&gt;
-
-&lt;div id=&quot;lyra-choices&quot;&gt;
-	&lt;div class=&quot;choices&quot;&gt;
-		&lt;&lt;link &quot;Tease her about the smell&quot;&gt;&gt;
-			&lt;&lt;replace &quot;#lyra-choices&quot;&gt;&gt;
-				&lt;&lt;aff &quot;lyra&quot; 5&gt;&gt;
-				&lt;p&gt;She sets the pestle down with exaggerated care. &quot;It&#39;s &lt;em&gt;valerian&lt;/em&gt;, you animal. It smells like a graveyard because it&#39;s meant to put people to sleep.&quot; A pause. &quot;It isn&#39;t working on me.&quot;&lt;/p&gt;
-				&lt;p class=&quot;muted&quot;&gt;Her ears are pink.&lt;/p&gt;
-				&lt;p class=&quot;muted&quot;&gt;(stat-change toasts can be turned off in Content level)&lt;/p&gt;
-			&lt;&lt;/replace&gt;&gt;
-		&lt;&lt;/link&gt;&gt;
-		&lt;&lt;link &quot;Buy a tin of salve (3 coin)&quot;&gt;&gt;
-			&lt;&lt;set $player.coin = Math.max(0, $player.coin - 3)&gt;&gt;
-			&lt;&lt;replace &quot;#lyra-choices&quot;&gt;&gt;
-				&lt;&lt;aff &quot;lyra&quot; 3&gt;&gt;
-				&lt;&lt;stat &quot;lyra&quot; &quot;trust&quot; 2&gt;&gt;
-				&lt;p&gt;She wraps it in brown paper and her fingers brush yours once, deliberately. &quot;Keep it dry. Keep it close.&quot;&lt;/p&gt;
-			&lt;&lt;/replace&gt;&gt;
-		&lt;&lt;/link&gt;&gt;
-		&lt;&lt;link &quot;Ask about the woods&quot;&gt;&gt;
-			&lt;&lt;replace &quot;#lyra-choices&quot;&gt;&gt;
-				&lt;&lt;stat &quot;lyra&quot; &quot;trust&quot; 4&gt;&gt;
-				&lt;p&gt;&quot;Don&#39;t go past the standing stones,&quot; she says, flat. &quot;Whatever they tell you at the chapel, the wood has its own manners, and it doesn&#39;t care whether you learned them.&quot;&lt;/p&gt;
-				&lt;p class=&quot;muted&quot;&gt;She puts a small twist of dried leaves in your hand without charging you for it.&lt;/p&gt;
-			&lt;&lt;/replace&gt;&gt;
-		&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Work out — $15, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;gym&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="11" name="loc_library" tags="" position="100,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;library&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Study — free, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;library&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="loc_salon" tags="" position="225,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;salon&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Take the chair — $150, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;salon&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="13" name="loc_cafe" tags="" position="350,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;cafe&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Work the room — $15, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;cafe&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="14" name="loc_club" tags="" position="475,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;club&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Be seen — $60, 1 phase&quot;&gt;&gt;&lt;&lt;act &quot;club&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="loc_arcanum" tags="" position="600,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.siteHero(&quot;arcanum&quot;)&gt;&gt;
+&lt;h3&gt;Temporary glamours&lt;/h3&gt;
+&lt;div class=&quot;power-list&quot;&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Glamour&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Looks&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A borrowed face for two days. Every eye in the room follows it.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$250&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;glamour&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Silver Tongue&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Charisma&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Your small talk comes out dulcet. They agree before you finish.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$250&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;silver&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Titan&#39;s Blood&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+20 Strength&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Borrowed muscle. The gym is suddenly too light.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$220&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;titan&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Mindspark&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+15 Intellect&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A candle behind your eyes. Markets look obvious.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$260&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;mind&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Long Shadow&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 cm Height&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;You stand four centimetres taller for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$300&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;stretch&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row temp&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Hype&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+12 Popularity&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Whispers find your name for two days.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;temporary · 8 phases&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$350&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;hype&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
 	&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="14" name="scene_lyra_close" tags="" position="475,225" size="100,100">&lt;h3&gt;The Back Room, After Hours&lt;/h3&gt;
-&lt;p&gt;Lyra bolted the front door an hour ago. The lamp is low, the kettle cold, and she hasn&#39;t asked you to leave.&lt;/p&gt;
+&lt;h3&gt;Permanent workings&lt;/h3&gt;
+&lt;div class=&quot;power-list&quot;&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;The Long Look&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 Looks&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;The bone structure of a better man.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$1,400&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pp_looks&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Iron Will&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 Strength&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Muscles remember.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$1,000&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pp_strong&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Candle of Clarity&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 Intellect&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;A clearer head than you were born with.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$1,200&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pp_brains&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Golden Voice&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+4 Charisma&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;People lean in now.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$1,400&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pp_cha&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Elixir of Height&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+3 cm Height&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Three more centimetres.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$1,200&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pp_height&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;Crown of Presence&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+5 Charisma · +5 Popularity&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Rooms stand up when you enter.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$6,000&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;crown&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+	&lt;div class=&quot;power-row perm&quot;&gt;
+		&lt;div class=&quot;power-main&quot;&gt;&lt;span class=&quot;power-name&quot;&gt;The Fae Pact&lt;/span&gt;&lt;span class=&quot;power-eff&quot;&gt;+6 Looks · +6 Charisma · +6 Intellect · +3 cm&lt;/span&gt;&lt;span class=&quot;power-desc&quot;&gt;Everything at once — the old witch&#39;s last favour.&lt;/span&gt;&lt;span class=&quot;power-kind&quot;&gt;permanent&lt;/span&gt;&lt;/div&gt;
+		&lt;div class=&quot;power-buy&quot;&gt;&lt;span class=&quot;power-cost&quot;&gt;$18k&lt;/span&gt;&lt;&lt;link &quot;Buy&quot;&gt;&gt;&lt;&lt;power &quot;pact&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;
+	&lt;/div&gt;
+&lt;/div&gt;
 
-&lt;&lt;lvl 1&gt;&gt;
-&lt;p&gt;&quot;You keep coming back,&quot; she says, half-turned away. &quot;People don&#39;t come back to Thornhollow. They leave it.&quot; Her thumb traces the rim of a vial that doesn&#39;t need tracing.&lt;/p&gt;
-&lt;&lt;/lvl&gt;&gt;
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="Empire" tags="" position="725,225" size="100,100">&lt;h2&gt;Your empire&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;One venture after another: influencer first, then a seat on the exchange, then a modeling agency, then the mayor&#39;s chair. Each opens the door to the next.&lt;/p&gt;
 
-&lt;&lt;if $npc.lyra.aff gte 60&gt;&gt;
-	&lt;&lt;lvl 2&gt;&gt;
-	&lt;p&gt;She turns, and the distance between you is gone. Her mouth is warm and tastes of the tea she never finished; her hands find your ribs through your shirt, careful, as though you were something she had mixed herself and didn&#39;t dare spill.&lt;/p&gt;
-	&lt;p&gt;&quot;Tell me you&#39;re staying,&quot; she says, against your jaw. &quot;Just once. Lie to me, if you have to.&quot;&lt;/p&gt;
+&lt;&lt;= setup.bizTilesHTML()&gt;&gt;
+
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="biz_influencer" tags="" position="850,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.bizHero(&quot;influencer&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;if $biz.influencer&gt;&gt;
+		&lt;&lt;link &quot;Post — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;post&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;else&gt;&gt;
+		&lt;&lt;link &quot;Open the channel (free)&quot;&gt;&gt;&lt;&lt;bact &quot;open_influencer&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;/if&gt;&gt;
+	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="biz_broker" tags="" position="975,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.bizHero(&quot;broker&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;if $biz.broker&gt;&gt;
+		&lt;&lt;link &quot;Trade the desk — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;trade&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;else&gt;&gt;
+		&lt;&lt;link &quot;Buy the seat — $1,500&quot;&gt;&gt;&lt;&lt;bact &quot;open_broker&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;/if&gt;&gt;
+	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="19" name="biz_agency" tags="" position="1100,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.bizHero(&quot;agency&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;if $biz.agency&gt;&gt;
+		&lt;&lt;link &quot;Run a casting call — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;cast&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;else&gt;&gt;
+		&lt;&lt;link &quot;Open the agency — $25,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_agency&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;/if&gt;&gt;
+	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="20" name="biz_politician" tags="" position="1225,225" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;&lt;= setup.bizHero(&quot;politician&quot;)&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;if $biz.politician&gt;&gt;
+		&lt;&lt;link &quot;Hold a fundraiser — 1 phase&quot;&gt;&gt;&lt;&lt;bact &quot;fund&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;else&gt;&gt;
+		&lt;&lt;link &quot;Run for mayor — $250,000&quot;&gt;&gt;&lt;&lt;bact &quot;open_politician&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;/if&gt;&gt;
+	&lt;&lt;link &quot;◂ Your empire&quot;&gt;&gt;&lt;&lt;goto &quot;Empire&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="21" name="Women" tags="" position="100,350" size="100,100">&lt;h2&gt;Women of Thornhollow&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;The higher your Appeal, the higher they look. Every card says what she wants — and where you stand.&lt;/p&gt;
+
+&lt;&lt;= setup.womenTilesHTML()&gt;&gt;
+
+&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="22" name="girl_mira" tags="" position="225,350" size="100,100">&lt;&lt;set $cur = &quot;mira&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="23" name="girl_tessa" tags="" position="350,350" size="100,100">&lt;&lt;set $cur = &quot;tessa&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="girl_june" tags="" position="475,350" size="100,100">&lt;&lt;set $cur = &quot;june&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="25" name="girl_nyx" tags="" position="600,350" size="100,100">&lt;&lt;set $cur = &quot;nyx&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="girl_sable" tags="" position="725,350" size="100,100">&lt;&lt;set $cur = &quot;sable&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="27" name="girl_rei" tags="" position="850,350" size="100,100">&lt;&lt;set $cur = &quot;rei&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="28" name="girl_isla" tags="" position="975,350" size="100,100">&lt;&lt;set $cur = &quot;isla&quot;&gt;&gt;&lt;&lt;include &quot;GirlView&quot;&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="GirlView" tags="" position="1100,350" size="100,100">&lt;&lt;hud&gt;&gt;
+&lt;div id=&quot;girl-hero&quot;&gt;&lt;&lt;= setup.girlHero($cur)&gt;&gt;&lt;/div&gt;
+&lt;&lt;flash&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+	&lt;&lt;link &quot;Talk to her — 1 phase&quot;&gt;&gt;&lt;&lt;gact $cur &quot;talk&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take her out — 2 phases&quot;&gt;&gt;&lt;&lt;gact $cur &quot;date&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;Take her home&quot;&gt;&gt;&lt;&lt;goto &quot;bed&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+	&lt;&lt;link &quot;◂ All women&quot;&gt;&gt;&lt;&lt;goto &quot;Women&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="30" name="bed" tags="" position="1225,350" size="100,100">&lt;&lt;set _g = setup.girl($cur)&gt;&gt;
+&lt;&lt;set _dest = &quot;girl_&quot; + $cur&gt;&gt;
+&lt;&lt;set _r = setup.bed($cur)&gt;&gt;
+&lt;&lt;hud&gt;&gt;
+&lt;&lt;if _r.ok&gt;&gt;
+	&lt;h2&gt;&lt;&lt;= _g.name&gt;&gt;&lt;/h2&gt;
+	&lt;p class=&quot;muted&quot;&gt;&lt;&lt;= setup.TIER_LABELS[_g.tier]&gt;&gt; · &lt;&lt;= _g.where&gt;&gt;&lt;/p&gt;
+	&lt;&lt;lvl 1&gt;&gt;
+	&lt;p&gt;She takes your hand at the door and doesn&#39;t let go until the bedroom. The lamp stays off; the city does the lighting.&lt;/p&gt;
+	&lt;p&gt;Afterwards she lies with her head on your chest and says your name once, quietly, like she is testing whether she means it.&lt;/p&gt;
 	&lt;&lt;/lvl&gt;&gt;
+	&lt;&lt;lvl 2&gt;&gt;
+	&lt;p&gt;She pulls you in by the collar and the door clicks shut behind you. Clothes end up where they fall. Her mouth is at your throat, then your chest, then lower; you have her against the wall and then across the bed, and she is not quiet about it.&lt;/p&gt;
+	&lt;p&gt;Later she stretches over the sheets like a cat that has decided to stay. &quot;Don&#39;t get smug,&quot; she says. You get a little smug.&lt;/p&gt;
+	&lt;&lt;/lvl&gt;&gt;
+	&lt;&lt;lvl 3&gt;&gt;
+	&lt;p&gt;You pin her wrists to the mattress and she laughs, then stops laughing. Her ankles lock behind your back; the headboard answers the radiator for a while. When she comes she bites your shoulder hard enough to leave something the mirror will remind you of, and rides it out without looking away.&lt;/p&gt;
+	&lt;p&gt;After, she walks you to the door in your shirt and nothing else, and tells you to come back when you can afford to be seen with her.&lt;/p&gt;
+	&lt;&lt;/lvl&gt;&gt;
+	&lt;&lt;if _r.fame gt 0&gt;&gt;
+		&lt;p class=&quot;gain&quot;&gt;Word gets around. &lt;b&gt;+&lt;&lt;= _r.fame&gt;&gt; popularity&lt;/b&gt;.&lt;/p&gt;
+	&lt;&lt;/if&gt;&gt;
 	&lt;div class=&quot;choices&quot;&gt;
-		&lt;&lt;link &quot;Tell her you&#39;re staying&quot;&gt;&gt;
-			&lt;&lt;aff &quot;lyra&quot; 8&gt;&gt;
-			&lt;&lt;stat &quot;lyra&quot; &quot;desire&quot; 10&gt;&gt;
-			&lt;&lt;stat &quot;lyra&quot; &quot;trust&quot; 5&gt;&gt;
-			&lt;p&gt;&quot;I&#39;m staying.&quot; The lamp gutters. She doesn&#39;t let you go until morning.&lt;/p&gt;
-			&lt;p class=&quot;muted&quot;&gt;Lyra&#39;s relationship stage rises with affection — check the Journal.&lt;/p&gt;
-		&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;◂ Back to her&quot;&gt;&gt;&lt;&lt;goto _dest&gt;&gt;&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;⌂ Home&quot;&gt;&gt;&lt;&lt;goto &quot;Home&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;/div&gt;
-
 &lt;&lt;else&gt;&gt;
-	&lt;p class=&quot;muted&quot;&gt;Something is still holding her back. (Affection 60 with Lyra unlocks this moment.)&lt;/p&gt;
-&lt;&lt;/if&gt;&gt;
-
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="15" name="scene_korrin_spar" tags="" position="600,225" size="100,100">&lt;h3&gt;The Market Yard&lt;/h3&gt;
-&lt;p&gt;Korrin is drilling alone against a hog post — slow, exact, the way a person moves when the war is over and the yard is all they have left of it. He doesn&#39;t stop when he hears you.&lt;/p&gt;
-&lt;p&gt;&quot;Staring&#39;s free,&quot; he says. &quot;Come to learn something, it costs.&quot;&lt;/p&gt;
-
-&lt;&lt;if $npc.korrin.trust gte 10&gt;&gt;
+	&lt;p class=&quot;notice&quot;&gt;&lt;&lt;= _r.msg&gt;&gt;&lt;/p&gt;
 	&lt;div class=&quot;choices&quot;&gt;
-		&lt;&lt;link &quot;Ask him to show you the guard&quot;&gt;&gt;
-			&lt;&lt;aff &quot;korrin&quot; 5&gt;&gt;
-			&lt;&lt;stat &quot;korrin&quot; &quot;trust&quot; 5&gt;&gt;
-			&lt;p&gt;He steps behind you, corrects your grip with two fingers, and doesn&#39;t step back right away. &quot;Again,&quot; he says, quieter. &quot;You&#39;re getting it.&quot;&lt;/p&gt;
-		&lt;&lt;/link&gt;&gt;
-		&lt;&lt;link &quot;Tell him he fights like a man with something to prove&quot;&gt;&gt;
-			&lt;&lt;aff &quot;korrin&quot; 3&gt;&gt;
-			&lt;&lt;stat &quot;korrin&quot; &quot;desire&quot; 4&gt;&gt;
-			&lt;p&gt;He laughs, short and surprised. &quot;Everyone in this village has something to prove.&quot; He wipes his brow. &quot;You&#39;re no exception, or you wouldn&#39;t be watching.&quot;&lt;/p&gt;
-		&lt;&lt;/link&gt;&gt;
+		&lt;&lt;link &quot;◂ Back to her&quot;&gt;&gt;&lt;&lt;goto _dest&gt;&gt;&lt;&lt;/link&gt;&gt;
 	&lt;/div&gt;
-
-&lt;&lt;else&gt;&gt;
-	&lt;div class=&quot;choices&quot;&gt;
-		&lt;&lt;link &quot;Offer to spar with him&quot;&gt;&gt;
-			&lt;&lt;aff &quot;korrin&quot; 5&gt;&gt;
-			&lt;&lt;stat &quot;korrin&quot; &quot;trust&quot; 10&gt;&gt;
-			&lt;p&gt;He hands you a stick and takes your first swing on his forearm. &quot;You don&#39;t hold back,&quot; he says. &quot;Good.&quot;&lt;/p&gt;
-		&lt;&lt;/link&gt;&gt;
-		&lt;&lt;link &quot;Leave him to it&quot;&gt;&gt;
-			&lt;p class=&quot;muted&quot;&gt;You watch a moment longer, then go.&lt;/p&gt;
-		&lt;&lt;/link&gt;&gt;
-	&lt;/div&gt;
-
-&lt;&lt;/if&gt;&gt;
-
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="scene_mirelle_vigil" tags="" position="725,225" size="100,100">&lt;h3&gt;The Night Vigil&lt;/h3&gt;
-&lt;p&gt;Mirelle kneels before the altar with a taper in her hand, lighting the seventh candle. Without turning: &quot;You walk loudly for someone who meant to come quietly.&quot;&lt;/p&gt;
-&lt;p&gt;She banks the taper on the altar and rises. Firelight catches the pale line of her throat, the silver chain of her office.&lt;/p&gt;
-
-&lt;&lt;lvl 1&gt;&gt;
-&lt;p&gt;&quot;Stay, if you like,&quot; she says. &quot;The vigil is long, and it is easier kept with company.&quot;&lt;/p&gt;
-&lt;&lt;/lvl&gt;&gt;
-
-&lt;&lt;lvl 2&gt;&gt;
-&lt;p&gt;She holds out one hand, palm up, and after a moment you put yours in it. Her other hand comes up to your face; her thumb is cool from the stone, her mouth warmer than you expected, and she kisses like someone who had thought about it carefully and then stopped thinking.&lt;/p&gt;
-&lt;p&gt;&quot;There,&quot; she says, drawing back half an inch. &quot;Now it&#39;s a vigil worth keeping.&quot;&lt;/p&gt;
-&lt;&lt;/lvl&gt;&gt;
-
-&lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Stay and keep the vigil with her&quot;&gt;&gt;
-		&lt;&lt;aff &quot;mirelle&quot; 6&gt;&gt;
-		&lt;&lt;stat &quot;mirelle&quot; &quot;trust&quot; 3&gt;&gt;
-		&lt;p&gt;You stay until the candles burn down to stubs. Neither of you speaks. It isn&#39;t that kind of night.&lt;/p&gt;
-	&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Leave her to her prayers&quot;&gt;&gt;
-		&lt;p class=&quot;muted&quot;&gt;She turns back to the altar. &quot;Tomorrow, then.&quot;&lt;/p&gt;
-	&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="scene_camp_fire" tags="" position="850,225" size="100,100">&lt;h3&gt;Sit by the Fire&lt;/h3&gt;
-&lt;p&gt;You bank the embers with the flat of your boot and let the day come back to you one piece at a time — the way Lyra&#39;s voice went quiet on the ends of her sentences, the way Korrin sets his feet, the chapel&#39;s seventh candle.&lt;/p&gt;
-&lt;p&gt;Three weeks here, and Thornhollow has begun to feel less like a stop and more like a decision.&lt;/p&gt;
-
-&lt;div class=&quot;choices&quot;&gt;
-	&lt;&lt;link &quot;Think about Lyra&quot;&gt;&gt;
-		&lt;&lt;set $flags.thought_of = &quot;lyra&quot;&gt;&gt;
-		&lt;&lt;aff &quot;lyra&quot; 2&gt;&gt;
-		&lt;p class=&quot;muted&quot;&gt;Her lantern is still burning behind the apothecary&#39;s shutters, if you want to know.&lt;/p&gt;
-	&lt;&lt;/link&gt;&gt;
-	&lt;&lt;link &quot;Think about the road ahead&quot;&gt;&gt;
-		&lt;&lt;set $flags.thought_of = &quot;road&quot;&gt;&gt;
-		&lt;&lt;stat &quot;mirelle&quot; &quot;trust&quot; 1&gt;&gt;
-		&lt;p class=&quot;muted&quot;&gt;Somewhere past the standing stones there is a village that has never heard of you. It seems less appealing than it used to.&lt;/p&gt;
-	&lt;&lt;/link&gt;&gt;
-&lt;/div&gt;
-
-&lt;div class=&quot;nav-links&quot;&gt;&lt;&lt;link &quot;◂ Back to camp&quot;&gt;&gt;&lt;&lt;goto &quot;Hub&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="Gallery" tags="" position="975,225" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
+&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="Gallery" tags="" position="100,475" size="100,100">&lt;h2&gt;Gallery&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Third-party art kept for the vibe board — every item is credited and linked to its creator below the picture. Tap an image for full size; videos play inline (muted by default).&lt;/p&gt;
 
 &lt;&lt;= setup.galleryHTML()&gt;&gt;

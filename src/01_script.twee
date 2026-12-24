@@ -1,122 +1,45 @@
 :: Engine [script]
 /*
- * THORNHOLLOW ENGINE
- * Put all global helper functions on `setup` (never on `$vars` — functions
- * do not survive saving/loading). Story data lives in `$`-variables and is
- * saved automatically by SugarCube.
+ * THORNHOLLOW NIGHTS — rise-to-power engine
+ * Functions live on `setup` (never on $vars — functions do not survive saves).
+ * Story data lives in `$`-variables and saves automatically.
  */
 (function () {
 	"use strict";
 
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Tables
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
 
 	var PHASES = ["Morning", "Afternoon", "Evening", "Night"];
-
-	// Relationship stages, unlocked at these affection thresholds.
-	var STAGES = [
-		{ id: "stranger",     label: "Stranger",     min: 0  },
-		{ id: "acquaintance", label: "Acquaintance", min: 20 },
-		{ id: "friend",       label: "Friend",       min: 40 },
-		{ id: "close",        label: "Close",        min: 60 },
-		{ id: "lover",        label: "Lover",        min: 80 }
-	];
-
 	var CONTENT_LABELS = { 1: "Suggestive", 2: "Explicit", 3: "Hardcore" };
-
-	var STAT_LABELS = { aff: "Affection", trust: "Trust", desire: "Desire" };
-	var STAT_ICONS  = { aff: "♥", trust: "✦", desire: "✹" };
+	var STAT_LABELS = { looks: "Looks", height: "Height", strength: "Strength", brains: "Intellect", charisma: "Charisma", fame: "Popularity" };
+	var TIER_LABELS = ["", "Tier 1 · cute", "Tier 2 · pretty", "Tier 3 · gorgeous", "Tier 4 · stunning", "Tier 5 · untouchable"];
 
 	function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
 
-	// Expose read-only tables to passage code.
 	setup.PHASES = PHASES;
-	setup.STAGES = STAGES;
 	setup.CONTENT_LABELS = CONTENT_LABELS;
 	setup.STAT_LABELS = STAT_LABELS;
-	setup.STAT_ICONS = STAT_ICONS;
+	setup.TIER_LABELS = TIER_LABELS;
 
-	/* ------------------------------------------------------------------ *
-	 * NPCs
-	 * ------------------------------------------------------------------ */
-
-	setup.npcs = {};          // registry of every NPC ever defined (for Journal)
-	setup.scenes = [];        // registry of every scene (for Hub listings)
-	setup.sceneMap = Object.create(null);
-
-	// setup.addNPC("lyra", { name: "Lyra", ... }) — call from StoryInit.
-	setup.addNPC = function (id, def) {
-		var npc = Object.assign({
-			id: id,
-			name: id,
-			title: "",
-			aff: 0,
-			trust: 0,
-			desire: 0,
-			stage: "stranger",
-			met: false,
-			note: "",
-			flags: {}
-		}, def || {});
-		npc.id = id;
-		State.variables.npc[id] = npc;
-		setup.npcs[id] = true;
-		setup.refreshStage(npc);
-		return npc;
-	};
-
-	setup.npc = function (id) {
-		return State.variables.npc ? State.variables.npc[id] : undefined;
-	};
-
-	// Mask an NPC as "not yet met" so the first-meeting branch can fire once.
-	setup.meet = function (id) {
-		var n = setup.npc(id);
-		if (!n) return false;
-		if (n.met) return false;
-		n.met = true;
-		return true;
-	};
-
-	setup.stageOf = function (aff) {
-		var out = STAGES[0];
-		for (var i = 0; i < STAGES.length; i++) {
-			if (aff >= STAGES[i].min) out = STAGES[i];
-		}
-		return out;
-	};
-
-	setup.refreshStage = function (npc) {
-		npc.stage = setup.stageOf(npc.aff).id;
-		return npc;
-	};
-
-	setup.stageLabel = function (npc) {
-		return setup.stageOf(npc.aff).label;
-	};
-
-	/*
-	 * setup.adjust("lyra", "aff", 5)
-	 * Clamps to 0..100, refreshes the relationship stage, and returns the
-	 * *actual* change (so callers can show "-0" style feedback honestly).
-	 */
-	setup.adjust = function (id, stat, delta) {
-		var n = setup.npc(id);
-		if (!n) return 0;
-		var before = Number(n[stat]) || 0;
-		n[stat] = clamp(before + delta, 0, 100);
-		if (stat === "aff") setup.refreshStage(n);
-		return n[stat] - before;
-	};
-
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Time — 4 phases per day
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
+
+	setup.now = function () {
+		var t = State.variables.time;
+		return t.day * 4 + t.phase;
+	};
 
 	setup.timeLabel = function () {
 		var t = State.variables.time;
 		return "Day " + t.day + " · " + PHASES[t.phase];
+	};
+
+	setup.expireBuffs = function () {
+		var v = State.variables, now = setup.now();
+		v.buffs = v.buffs.filter(function (b) { return b.until > now; });
 	};
 
 	setup.advanceTime = function (n) {
@@ -128,130 +51,566 @@
 			t.day += 1;
 			setup.newDay();
 		}
+		setup.expireBuffs();
 	};
 
-	// Default daily hook: does nothing. Override it in StoryInit or later.
-	setup.onNewDay = null;
+	// Daily tick: passive takings from owned businesses. Replaced below.
+	setup.onNewDay = function () {};
 
 	setup.newDay = function () {
 		if (typeof setup.onNewDay === "function") setup.onNewDay();
 	};
 
-	// Sleep until next morning.
 	setup.rest = function () {
 		var t = State.variables.time;
 		t.day += 1;
 		t.phase = 0;
 		setup.newDay();
+		setup.expireBuffs();
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Scenes (weighted, gated, repeatable or one-shot)
-	 * ------------------------------------------------------------------ *
-	 * setup.scene("scene_lyra_shop", {
-	 *   title:  "Visit Lyra's shop",   // shown in the encounter list
-	 *   loc:    "apothecary",          // location id (null = anywhere)
-	 *   phases: [0, 1, 2],              // allowed phases (default all)
-	 *   weight: 3,                      // random pick weight
-	 *   once:   "day" | "game" | null,  // cooldown
-	 *   npc:    "lyra",                 // informational, for journals
-	 *   req:    function () { ... },    // extra gate; return true/false
-	 *   desc:   "short blurb"
-	 * })
-	 * The scene's passage must have the same name as its id.
-	 */
+	/* ================================================================== *
+	 * Stats
+	 * ================================================================== */
 
-	setup.scene = function (id, opts) {
-		opts = opts || {};
-		var s = {
-			id: id,
-			title: opts.title || id,
-			loc: opts.loc == null ? null : opts.loc,
-			phases: opts.phases || [0, 1, 2, 3],
-			weight: opts.weight == null ? 1 : opts.weight,
-			once: opts.once || null,
-			npc: opts.npc || null,
-			req: opts.req || null,
-			desc: opts.desc || ""
-		};
-		setup.scenes.push(s);
-		setup.sceneMap[id] = s;
-		return s;
+	setup.buff = function (stat) {
+		var v = State.variables, now = setup.now(), total = 0;
+		for (var i = 0; i < v.buffs.length; i++) {
+			if (v.buffs[i].stat === stat && v.buffs[i].until > now) total += v.buffs[i].amount;
+		}
+		return total;
 	};
 
-	setup.markSeen = function (id) {
+	// Effective value = base + active buffs.
+	setup.stat = function (stat) {
+		return State.variables.s[stat] + setup.buff(stat);
+	};
+
+	setup.raise = function (stat, n) {
+		var s = State.variables.s;
+		if (stat === "height") { s.height = clamp(s.height + n, 150, 215); return s.height; }
+		s[stat] = clamp(s[stat] + n, 0, 100);
+		return s[stat];
+	};
+
+	setup.addBuff = function (stat, amount, phases, label) {
+		State.variables.buffs.push({ stat: stat, amount: amount, until: setup.now() + phases, label: label });
+	};
+
+	setup.money = function (n) {
+		n = Math.round(n);
+		if (Math.abs(n) >= 1e6) return "$" + (n / 1e6).toFixed(Math.abs(n) < 1e7 ? 2 : 1) + "M";
+		if (Math.abs(n) >= 1e4) return "$" + Math.round(n / 1e3) + "k";
+		return "$" + n;
+	};
+
+	setup.spend = function (n) {
 		var v = State.variables;
-		if (setup.sceneMap[id]) v.seen[id] = v.time.day;
-	};
-
-	setup.sceneAvailable = function (s) {
-		var v = State.variables;
-		if (s.loc !== null && v.loc !== s.loc) return false;
-		if (s.phases.indexOf(v.time.phase) === -1) return false;
-		if (s.once === "game" && v.seen[s.id] !== undefined) return false;
-		if (s.once === "day" && v.seen[s.id] === v.time.day) return false;
-		if (s.req && !s.req()) return false;
+		if (v.s.money < n) return false;
+		v.s.money -= n;
 		return true;
 	};
 
-	setup.availableScenes = function (loc) {
+	setup.earn = function (n) { State.variables.s.money += n; return n; };
+
+	/*
+	 * APPEAL — the number every woman in the city judges you by (0-100).
+	 * 0.30 looks + 0.15 charisma + 0.10 strength + 0.10 intellect
+	 * + 0.10 height (162-187cm) + 0.10 wealth ($1 -> $1M) + 0.15 popularity
+	 */
+	setup.appeal = function () {
+		var s = State.variables.s;
+		var looks = clamp(setup.stat("looks"), 0, 100);
+		var cha = clamp(setup.stat("charisma"), 0, 100);
+		var str = clamp(setup.stat("strength"), 0, 100);
+		var bra = clamp(setup.stat("brains"), 0, 100);
+		var h = setup.stat("height");
+		var fame = clamp(setup.stat("fame"), 0, 100);
+		var hs = clamp((h - 162) * 4, 0, 100);
+		var ms = clamp(Math.log10(Math.max(1, s.money)) / 6, 0, 1) * 100;
+		return Math.round(clamp(0.30 * looks + 0.15 * cha + 0.10 * str + 0.10 * bra + 0.10 * hs + 0.10 * ms + 0.15 * fame, 0, 100));
+	};
+
+	setup.ladder = function () {
+		var v = State.variables, b = v.biz;
+		if (b.politician) return "City Hall";
+		if (b.agency) return "Power Player";
+		if (b.broker) return "Money Man";
+		if (b.influencer) return "Rising Star";
+		return v.s.fame >= 10 ? "Local Name" : "Nobody";
+	};
+
+	setup.objective = function () {
 		var v = State.variables;
-		if (loc === undefined) loc = v.loc;
-		return setup.scenes.filter(function (s) {
-			return (s.loc === null || s.loc === loc) && setup.sceneAvailable(s);
-		});
+		if (!v.biz.influencer) return { t: "Venture I — become an influencer", d: "Get Looks + Charisma to 35, then open the channel in Your Empire." };
+		if (!v.biz.broker) return { t: "Venture II — stock broker", d: "Get Intellect 30 and $1,500, then buy a seat on the exchange." };
+		if (!v.biz.agency) return { t: "Venture III — modeling agency", d: "Reach Popularity 40 and $25,000 — the agency brings the models to you." };
+		if (!v.biz.politician) return { t: "Venture IV — City Hall", d: "Reach Popularity 70 and $250,000, then run for the mayor's chair." };
+		return { t: "You own Thornhollow", d: "Every door in the city is open. Spend the night however you like." };
 	};
 
-	// Weighted random pick among available scenes; returns null if none.
-	setup.pickScene = function (loc) {
-		var pool = setup.availableScenes(loc);
-		if (!pool.length) return null;
-		var total = 0, i;
-		for (i = 0; i < pool.length; i++) total += pool[i].weight;
-		var roll = Math.random() * total;
-		for (i = 0; i < pool.length; i++) {
-			roll -= pool[i].weight;
-			if (roll <= 0) return pool[i];
+	/* ================================================================== *
+	 * Powers — temporary glamours and permanent transformations
+	 * ================================================================== */
+
+	setup.powers = [
+		{ id: "glamour",  name: "Glamour",       kind: "temp", effects: { looks: 15 },    phases: 8, cost: 250,
+			desc: "A borrowed face for two days. Every eye in the room follows it." },
+		{ id: "silver",   name: "Silver Tongue", kind: "temp", effects: { charisma: 15 }, phases: 8, cost: 250,
+			desc: "Your small talk comes out dulcet. They agree before you finish." },
+		{ id: "titan",    name: "Titan's Blood", kind: "temp", effects: { strength: 20 }, phases: 8, cost: 220,
+			desc: "Borrowed muscle. The gym is suddenly too light." },
+		{ id: "mind",     name: "Mindspark",     kind: "temp", effects: { brains: 15 },   phases: 8, cost: 260,
+			desc: "A candle behind your eyes. Markets look obvious." },
+		{ id: "stretch",  name: "Long Shadow",   kind: "temp", effects: { height: 4 },    phases: 8, cost: 300,
+			desc: "You stand four centimetres taller for two days." },
+		{ id: "hype",     name: "Hype",          kind: "temp", effects: { fame: 12 },     phases: 8, cost: 350,
+			desc: "Whispers find your name for two days." },
+
+		{ id: "pp_looks",  name: "The Long Look",     kind: "perm", effects: { looks: 4 },    cost: 1400,
+			desc: "Permanent. The bone structure of a better man." },
+		{ id: "pp_strong", name: "Iron Will",         kind: "perm", effects: { strength: 4 }, cost: 1000,
+			desc: "Permanent. Muscles remember." },
+		{ id: "pp_brains", name: "Candle of Clarity", kind: "perm", effects: { brains: 4 },   cost: 1200,
+			desc: "Permanent. A clearer head than you were born with." },
+		{ id: "pp_cha",    name: "Golden Voice",      kind: "perm", effects: { charisma: 4 }, cost: 1400,
+			desc: "Permanent. People lean in now." },
+		{ id: "pp_height", name: "Elixir of Height",  kind: "perm", effects: { height: 3 },   cost: 1200,
+			desc: "Permanent. Three more centimetres." },
+		{ id: "crown",     name: "Crown of Presence", kind: "perm", effects: { charisma: 5, fame: 5 }, cost: 6000,
+			desc: "Permanent. Rooms stand up when you enter." },
+		{ id: "pact",      name: "The Fae Pact",      kind: "perm", effects: { looks: 6, charisma: 6, brains: 6, height: 3 }, cost: 18000,
+			desc: "Permanent. Everything at once — the old witch's last favour." }
+	];
+
+	setup.power = function (id) {
+		for (var i = 0; i < setup.powers.length; i++) if (setup.powers[i].id === id) return setup.powers[i];
+		return null;
+	};
+
+	setup.buyPower = function (id) {
+		var v = State.variables, p = setup.power(id);
+		if (!p) return "No such power.";
+		if (!setup.spend(p.cost)) return "She wants " + setup.money(p.cost) + " — you have " + setup.money(v.s.money) + ".";
+		for (var k in p.effects) {
+			if (p.kind === "perm") setup.raise(k, p.effects[k]);
+			else setup.addBuff(k, p.effects[k], p.phases, p.name);
 		}
-		return pool[pool.length - 1];
+		if (p.kind === "perm") return p.name + " settles into you — for good.";
+		return p.name + " wraps around you for " + p.phases + " phases.";
 	};
 
-	// Called every turn from the PassageHeader special passage.
-	setup.onPassage = function () {
-		var p = State.passage;
-		if (setup.sceneMap[p]) setup.markSeen(p);
+	/* ================================================================== *
+	 * Businesses — the ladder: influencer → broker → agency → mayor
+	 * ================================================================== */
+
+	setup.bizIds = ["influencer", "broker", "agency", "politician"];
+
+	setup.biz = {
+		influencer: {
+			name: "Influencer", tag: "@thornhollow", art: "influencer",
+			blurb: "A ring light, a phone and opinions. Post every day and the city starts watching you.",
+			cost: 0, reqText: "Looks + Charisma 35",
+			req: function () { var s = State.variables.s; return s.looks + s.charisma >= 35; },
+			openText: "You set the phone on a stack of books and press record.",
+			action: { id: "post", label: "Post — 1 phase" }
+		},
+		broker: {
+			name: "Stock Broker", tag: "a seat on the exchange", art: "broker",
+			blurb: "Buy a seat and trade your own book. Intellect decides whether the desk prints money or lights it on fire.",
+			cost: 1500, reqText: "Intellect 30 + $1,500",
+			req: function () { return State.variables.s.brains >= 30; },
+			openText: "They engrave your name on a brass plate.",
+			action: { id: "trade", label: "Trade the desk — 1 phase" }
+		},
+		agency: {
+			name: "Modeling Agency", tag: "Thornhollow Models", art: "agency",
+			blurb: "Your own roster of models. Casting calls pay the rent, build your name, and bring a lot of women to your door.",
+			cost: 25000, reqText: "Popularity 40 + broker open",
+			req: function () { var v = State.variables; return v.s.fame >= 40 && v.biz.broker; },
+			openText: "You sign the lease on a studio with a mirror wall.",
+			action: { id: "cast", label: "Run a casting call — 1 phase" }
+		},
+		politician: {
+			name: "City Hall", tag: "Mayor of Thornhollow", art: "hall",
+			blurb: "The chair at the head of the table. The highest access in the city — nobody says no to the mayor.",
+			cost: 250000, reqText: "Popularity 70 + agency open",
+			req: function () { var v = State.variables; return v.s.fame >= 70 && v.biz.agency; },
+			openText: "You take the oath on the steps of City Hall.",
+			action: { id: "fund", label: "Hold a fundraiser — 1 phase" }
+		}
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Content level
-	 * ------------------------------------------------------------------ */
+	setup.openBiz = function (id) {
+		var v = State.variables, b = setup.biz[id];
+		if (v.biz[id]) return b.name + " is already yours.";
+		if (!b.req()) return "Not yet — it needs " + b.reqText + ".";
+		if (!setup.spend(b.cost)) return "You're short — " + b.name + " costs " + setup.money(b.cost) + ".";
+		v.biz[id] = true;
+		return b.name + " is open. " + b.openText;
+	};
 
-	// One stat row as HTML. Built as a string because macros (<<=>>) are not
-	// evaluated inside HTML attribute values.
-	setup.barHTML = function (npc, stat) {
-		var val = clamp(Number(npc[stat]) || 0, 0, 100);
-		return '<div class="bar-row">'
-			+ '<span class="bar-label">' + STAT_ICONS[stat] + ' ' + STAT_LABELS[stat] + '</span>'
-			+ '<div class="bar"><div class="bar-fill ' + stat + '" style="width:' + val + '%"></div></div>'
-			+ '<span class="bar-num">' + val + '</span>'
+	setup.bizAct = function (action) {
+		var v = State.variables;
+
+		if (action.indexOf("open_") === 0) return setup.openBiz(action.slice(5));
+
+		if (action === "post") {
+			setup.advanceTime(1);
+			var gain = 30 + Math.round(v.s.fame * 7);
+			v.s.money += gain;
+			var df = 2 + Math.round(setup.stat("charisma") / 25);
+			v.s.fame = clamp(v.s.fame + df, 0, 100);
+			return "You post. The clip travels. <b>+" + df + " popularity</b>, <b>" + setup.money(gain) + "</b> in tips and brand links.";
+		}
+
+		if (action === "trade") {
+			setup.advanceTime(1);
+			var pct = (setup.stat("brains") - 15) / 100 * 0.2;
+			var bad = Math.random() < 0.18;
+			var mult = bad ? -(0.4 + Math.random() * 0.8) : (0.4 + Math.random() * 1.3);
+			var delta = Math.round(v.s.money * pct * mult);
+			v.s.money += delta;
+			if (delta >= 0) return "You read the tape right. <b>+" + setup.money(delta) + "</b> on the day.";
+			return "The desk takes it back. <b>−" + setup.money(-delta) + "</b>.";
+		}
+
+		if (action === "cast") {
+			setup.advanceTime(1);
+			v.flags.models = (v.flags.models || 0) + 1;
+			var fee = 700 + 300 * v.flags.models;
+			v.s.money += fee;
+			v.s.fame = clamp(v.s.fame + 4, 0, 100);
+			return "Casting call #" + v.flags.models + ": twelve women, one contract. <b>+" + setup.money(fee) + "</b>, <b>+4 popularity</b>, one more model on the books.";
+		}
+
+		if (action === "fund") {
+			setup.advanceTime(1);
+			var take = 6000 + Math.round(setup.stat("fame") * 80);
+			v.s.money += take;
+			v.s.fame = clamp(v.s.fame + 2, 0, 100);
+			return "A dinner of donors and a photographer from the Herald. <b>+" + setup.money(take) + "</b>, <b>+2 popularity</b>.";
+		}
+
+		return "";
+	};
+
+	// Daily takings, paid at each sunrise.
+	setup.onNewDay = function () {
+		var v = State.variables, inc = 0;
+		if (v.biz.influencer) inc += 25 + Math.round(v.s.fame * 4);
+		if (v.biz.agency) inc += 600 + (v.flags.models || 0) * 400;
+		if (v.biz.politician) inc += 3000;
+		v.s.money += inc;
+		v.today = { income: inc };
+	};
+
+	/* ================================================================== *
+	 * Sites — where the day goes
+	 * ================================================================== */
+
+	setup.art = {
+		home:       { img: "tile_home.jpg",       by: "courtneycuckson", pid: "bleakcrookedwobbegongshark" },
+		gym:        { img: "tile_gym.jpg",        by: "mars_solo",        pid: "opulentearlyamphibian" },
+		library:    { img: "tile_library.jpg",    by: "cassiexjuicy",     pid: "esteemedcorruptroller" },
+		salon:      { img: "tile_salon.jpg",      by: "madamerosalie",    pid: "littlenauticalmoa" },
+		cafe:       { img: "tile_cafe.jpg",       by: "violetta_bold",    pid: "quietinsubstantialaustraliankelpie" },
+		club:       { img: "tile_club.jpg",       by: "aswm_swpa-4u",     pid: "dapperslatebluecockroach" },
+		arcanum:    { img: "tile_arcanum.jpg",    by: "kawaiikiwikitty",  pid: "uglymeannorthernfurseal" },
+		influencer: { img: "tile_influencer.jpg", by: "clintondeleke",    pid: "giganticmediumseagreencopperhead" },
+		broker:     { img: "tile_broker.jpg",     by: "mspane",           pid: "bigpepperywattlebird" },
+		agency:     { img: "tile_agency.jpg",     by: "lottalikes",       pid: "wiltedidleflatfish" },
+		hall:       { img: "tile_hall.jpg",       by: "mspane",           pid: "excellentdishonestfeline" }
+	};
+
+	setup.sites = [
+		{ id: "gym",     passage: "loc_gym",     art: "gym",     title: "Iron & Oak",       sub: "Strength, Looks · $15", desc: "Chalk, iron, and a mirror that doesn't flatter. A session: <b>Strength +2, Looks +1</b> for $15 and a phase." },
+		{ id: "library", passage: "loc_library", art: "library", title: "The Reading Room", sub: "Intellect · free",      desc: "Quiet, cold, full of things you don't know yet. A session: <b>Intellect +2</b>, free, one phase." },
+		{ id: "salon",   passage: "loc_salon",   art: "salon",   title: "Velvet Room",      sub: "Looks · $150",          desc: "Cut, colour, tailored to the shoulder. An appointment: <b>Looks +3</b> for $150 and a phase." },
+		{ id: "cafe",    passage: "loc_cafe",    art: "cafe",    title: "Café Lune",        sub: "Charisma · $15",        desc: "A room full of strangers to win over. A visit: <b>Charisma +2</b> for $15 and a phase." },
+		{ id: "club",    passage: "loc_club",    art: "club",    title: "Club Nocturne",    sub: "Popularity · $60",      desc: "Be seen, be photographed, be talked about. A night: <b>Popularity +3</b> for $60 and a phase." },
+		{ id: "arcanum", passage: "loc_arcanum", art: "arcanum", title: "The Arcanum",      sub: "Magic · money only",    desc: "An old witch sells what the city pretends not to have: temporary glamours and permanent changes. No phases — money only." }
+	];
+
+	setup.site = function (id) {
+		for (var i = 0; i < setup.sites.length; i++) if (setup.sites[i].id === id) return setup.sites[i];
+		return null;
+	};
+
+	setup.siteAct = function (id) {
+		if (id === "gym") {
+			if (!setup.spend(15)) return "The front desk wants $15 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("strength", 2); setup.raise("looks", 1);
+			return "You take the heavy bar off the rack and put it back down again. <b>Strength +2</b>, <b>Looks +1</b>. (−$15)";
+		}
+		if (id === "library") {
+			setup.advanceTime(1);
+			setup.raise("brains", 2);
+			return "Two hours in the stacks. Some of it sticks. <b>Intellect +2</b>.";
+		}
+		if (id === "salon") {
+			if (!setup.spend(150)) return "The chair is $150 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("looks", 3);
+			return "Cut, colour, tailored to the shoulder. <b>Looks +3</b>. (−$150)";
+		}
+		if (id === "cafe") {
+			if (!setup.spend(15)) return "A flat white is $15 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("charisma", 2);
+			return "You work the room like you own it. <b>Charisma +2</b>. (−$15)";
+		}
+		if (id === "club") {
+			if (!setup.spend(60)) return "The bouncer wants $60 — you have " + setup.money(State.variables.s.money) + ".";
+			setup.advanceTime(1);
+			setup.raise("fame", 3);
+			return "Seen, photographed, in. <b>Popularity +3</b>. (−$60)";
+		}
+		return "";
+	};
+
+	/* ================================================================== *
+	 * Women
+	 * ================================================================== */
+
+	setup.girls = [
+		{ id: "mira",  name: "Mira",  tier: 1, req: 16, img: "gold_jewelry.jpg", by: "morenamitch", pid: "mintcreamthunderoushatchetfish",
+			where: "Café Lune", blurb: "Barista. Gold at her throat and a look that says she has heard every line before yours." },
+		{ id: "tessa", name: "Tessa", tier: 2, req: 28, img: "pinup_flower.jpg", by: "michellemidnight", pid: "forestgreenmediocregrassspider",
+			where: "Velvet Room", blurb: "Stylist with a flower in her hair and a soft spot for men who take care of themselves." },
+		{ id: "june",  name: "June",  tier: 2, req: 34, img: "field_sunset.jpg", by: "onyxt", pid: "prizeultimateicterinewarbler",
+			where: "the park", blurb: "Stretches on the lawn at sunset, watches the skyline, and doesn't look twice at anyone who isn't somebody." },
+		{ id: "nyx",   name: "Nyx",   tier: 3, req: 46, img: "nymph_sunset.jpg", by: "formissfoxx", pid: "extrasmalldifferentneontetra",
+			where: "Club Nocturne", blurb: "Shoots fashion in the woods at dusk. Says she likes men who are worth photographing." },
+		{ id: "sable", name: "Sable", tier: 4, req: 60, img: "elf_fantasy_bedroom.jpg", by: "formissfoxx", pid: "adolescentstrongbrant",
+			where: "Thornhollow Models", blurb: "The face on the agency's poster. She only dates men with a roster.",
+			lock: function () { return State.variables.biz.agency ? null : "Sable only dates men with an agency."; } },
+		{ id: "rei",   name: "Rei",   tier: 4, req: 70, img: "fantasy_3d.jpg", by: "wongkex", pid: "distinctearnestgrasshopper",
+			where: "streamer parties", blurb: "Streams in costume, half a million followers, and a stare that measures your bank account.",
+			lock: function () { return State.variables.s.fame >= 50 ? null : "Rei doesn't get out of bed for less than 50 popularity."; } },
+		{ id: "isla",  name: "Isla",  tier: 5, req: 84, img: "ice_queen.jpg", by: "gothic_ai", pid: "productivejadeddesertpupfish",
+			where: "City Hall circles", blurb: "Isla Winter. Old money, a seat on every board, and a frost in the voice that makes men chairmen.",
+			lock: function () { return State.variables.biz.politician ? null : "Isla Winter doesn't look at men without a city."; } }
+	];
+
+	setup.girl = function (id) {
+		for (var i = 0; i < setup.girls.length; i++) if (setup.girls[i].id === id) return setup.girls[i];
+		return null;
+	};
+
+	setup.girlState = function (id) {
+		var v = State.variables;
+		if (!v.girls[id]) v.girls[id] = { heat: 0, laid: false };
+		return v.girls[id];
+	};
+
+	setup.girlLock = function (g) { return g.lock ? g.lock() : null; };
+
+	setup.girlAct = function (id, act) {
+		var v = State.variables, g = setup.girl(id), st = setup.girlState(id), appeal = setup.appeal();
+		var lock = setup.girlLock(g);
+		if (lock) return lock;
+
+		if (act === "talk") {
+			setup.advanceTime(1);
+			if (appeal < g.req) {
+				st.heat = clamp(st.heat + 2, 0, 100);
+				return g.name + " is polite, but her eyes keep drifting to the door. <b>+2 interest</b> — she wants a man at Appeal " + g.req + " and you're at " + appeal + ".";
+			}
+			var inc = 8 + Math.round(setup.stat("charisma") / 12) + Math.round((appeal - g.req) / 6);
+			st.heat = clamp(st.heat + inc, 0, 100);
+			return "You talk and she stays in the conversation a little longer than she needs to. <b>+" + inc + " interest</b>.";
+		}
+
+		if (act === "date") {
+			var cost = g.tier * 60 + 40;
+			if (!setup.spend(cost)) return "A night out with " + g.name + " runs " + setup.money(cost) + " — you have " + setup.money(v.s.money) + ".";
+			setup.advanceTime(2);
+			if (appeal < g.req) {
+				st.heat = clamp(st.heat + 4, 0, 100);
+				return "She spends the evening on her phone. <b>+4 interest</b>, " + setup.money(cost) + " gone — she wants Appeal " + g.req + ".";
+			}
+			var inc2 = 14 + Math.round(setup.stat("charisma") / 14) + g.tier * 2 + Math.round((appeal - g.req) / 10);
+			st.heat = clamp(st.heat + inc2, 0, 100);
+			return "Dinner, then the rooftop, the city all gold below. <b>+" + inc2 + " interest</b> (−" + setup.money(cost) + ").";
+		}
+
+		return "";
+	};
+
+	setup.bed = function (id) {
+		var v = State.variables, g = setup.girl(id), st = setup.girlState(id);
+		if (setup.girlLock(g)) return { ok: false, msg: setup.girlLock(g) };
+		if (setup.appeal() < g.req) return { ok: false, msg: "She smiles at the door. \"Not yet. Come back when you're worth more.\" (Appeal " + g.req + " needed.)" };
+		if (st.heat < 100) return { ok: false, msg: "She slips out of reach — not yet. (Interest 100 needed.)" };
+		setup.advanceTime(1);
+		var first = !st.laid;
+		st.laid = true;
+		var f = g.tier * 3;
+		v.s.fame = clamp(v.s.fame + f, 0, 100);
+		return { ok: true, first: first, fame: f };
+	};
+
+	/* ================================================================== *
+	 * HTML builders
+	 * ================================================================== */
+
+	setup.creditHTML = function (by, pid) {
+		return '<span class="tile-credit"><a href="https://www.redgifs.com/watch/' + pid
+			+ '" target="_blank" rel="noopener noreferrer">📷 @' + by + '</a></span>';
+	};
+
+	setup.banner = function (artKey, cap) {
+		var a = setup.art[artKey];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption>' + (cap ? '<span class="banner-title">' + cap + '</span>' : "")
+			+ setup.creditHTML(a.by, a.pid) + '</figcaption></figure>';
+	};
+
+	setup.tile = function (o) {
+		return '<div class="tile' + (o.locked ? " tile-locked" : "") + '">'
+			+ '<a class="tile-link link-internal" data-passage="' + o.passage + '" role="button" tabindex="0">'
+			+ '<span class="tile-img"><img loading="lazy" src="media/' + o.img + '" alt=""></span>'
+			+ '<span class="tile-body">'
+			+ '<span class="tile-title">' + o.title + '</span>'
+			+ (o.sub ? '<span class="tile-sub">' + o.sub + '</span>' : "")
+			+ (o.badge ? '<span class="tile-badge">' + o.badge + '</span>' : "")
+			+ '</span></a>'
+			+ (o.credit ? setup.creditHTML(o.credit.by, o.credit.pid) : "")
 			+ '</div>';
 	};
 
-	setup.level = function () {
-		return State.variables.cfg.contentLevel;
+	setup.siteTilesHTML = function () {
+		var out = "";
+		setup.sites.forEach(function (s) {
+			var a = setup.art[s.art];
+			out += setup.tile({ passage: s.passage, img: a.img, title: s.title, sub: s.sub, credit: { by: a.by, pid: a.pid } });
+		});
+		return '<div class="tile-grid">' + out + '</div>';
 	};
 
-	setup.contentLabel = function () {
-		return CONTENT_LABELS[setup.level()] || "?";
+	setup.bizTilesHTML = function () {
+		var v = State.variables, out = "";
+		setup.bizIds.forEach(function (id) {
+			var b = setup.biz[id], a = setup.art[b.art];
+			var badge = v.biz[id] ? "owned" : (b.req() ? "ready — " + (b.cost ? setup.money(b.cost) : "free") : "locked");
+			out += setup.tile({
+				passage: "biz_" + id, img: a.img, title: b.name, sub: b.tag,
+				badge: badge, locked: !v.biz[id] && !b.req(), credit: { by: a.by, pid: a.pid }
+			});
+		});
+		return '<div class="tile-grid">' + out + '</div>';
 	};
 
-	/* ------------------------------------------------------------------ *
-	 * Toasts — floating stat-change notifications
-	 * ------------------------------------------------------------------ *
-	 * Linked with `<<link>>` bodies the output is discarded, so inline
-	 * markup would be invisible. Toasts are DOM elements outside the
-	 * passage, therefore they survive both link bodies and navigation.
-	 */
+	setup.girlTile = function (g) {
+		var st = setup.girlState(g.id), appeal = setup.appeal(), lock = setup.girlLock(g);
+		var badge = st.laid ? "♥ yours" : (appeal >= g.req ? "within reach" : "out of reach");
+		return '<div class="tile' + (lock ? " tile-locked" : "") + '">'
+			+ '<a class="tile-link link-internal" data-passage="girl_' + g.id + '" role="button" tabindex="0">'
+			+ '<span class="tile-img"><img loading="lazy" src="media/' + g.img + '" alt=""></span>'
+			+ '<span class="tile-body">'
+			+ '<span class="tile-title">' + g.name + '</span>'
+			+ '<span class="tile-sub">' + setup.TIER_LABELS[g.tier] + ' · ' + g.where + '</span>'
+			+ '<span class="tile-sub">' + (lock ? lock : ("wants Appeal " + g.req + " · you " + appeal)) + '</span>'
+			+ '<span class="heat-bar"><span class="heat-fill" style="width:' + st.heat + '%"></span></span>'
+			+ '<span class="tile-badge">' + badge + '</span>'
+			+ '</span></a>' + setup.creditHTML(g.by, g.pid) + '</div>';
+	};
+
+	setup.womenTilesHTML = function () {
+		var out = "";
+		setup.girls.forEach(function (g) { out += setup.girlTile(g); });
+		return '<div class="tile-grid">' + out + '</div>';
+	};
+
+	setup.girlHero = function (id) {
+		var g = setup.girl(id), st = setup.girlState(id), appeal = setup.appeal(), lock = setup.girlLock(g);
+		return '<div class="girl-hero">'
+			+ '<div class="girl-photo"><img src="media/' + g.img + '" alt=""></div>'
+			+ '<div class="girl-info">'
+			+ '<h2>' + g.name + '</h2>'
+			+ '<div class="girl-tier">' + setup.TIER_LABELS[g.tier] + ' · ' + g.where + '</div>'
+			+ '<p>' + g.blurb + '</p>'
+			+ '<div class="kv"><span>Appeal she wants</span><b>' + g.req + '</b></div>'
+			+ '<div class="kv"><span>Your appeal</span><b>' + appeal + '</b></div>'
+			+ '<div class="kv"><span>Interest</span><b>' + st.heat + '%</b></div>'
+			+ '<div class="heat-bar big"><span class="heat-fill" style="width:' + st.heat + '%"></span></div>'
+			+ (st.laid ? '<p class="muted">She has already had you. She will have you again.</p>' : "")
+			+ (lock ? '<div class="notice">' + lock + '</div>' : "")
+			+ '</div></div>'
+			+ '<div class="tile-credit-row">' + setup.creditHTML(g.by, g.pid) + '</div>';
+	};
+
+	setup.statRow = function (label, key, max, unit) {
+		var base = State.variables.s[key], eff = setup.stat(key), b = eff - base;
+		var fill = max == null ? clamp((eff - 150) / 65 * 100, 0, 100) : clamp(eff / max * 100, 0, 100);
+		return '<div class="stat-row"><span class="stat-label">' + label + '</span>'
+			+ '<span class="stat-bar"><span class="stat-fill ' + key + '" style="width:' + fill + '%"></span></span>'
+			+ '<span class="stat-num">' + eff + (unit ? " " + unit : "") + (b ? '<em class="buff">+' + b + '</em>' : "") + '</span></div>';
+	};
+
+	setup.profileHTML = function () {
+		var v = State.variables;
+		var out = '<div class="profile">'
+			+ '<div class="appeal-box"><div class="appeal-num">' + setup.appeal() + '</div>'
+			+ '<div class="appeal-label">APPEAL</div><div class="ladder">' + setup.ladder() + '</div></div>'
+			+ '<div class="stat-list">'
+			+ setup.statRow("Looks", "looks", 100)
+			+ setup.statRow("Height", "height", null, "cm")
+			+ setup.statRow("Strength", "strength", 100)
+			+ setup.statRow("Intellect", "brains", 100)
+			+ setup.statRow("Charisma", "charisma", 100)
+			+ setup.statRow("Popularity", "fame", 100)
+			+ '</div></div>';
+		out += '<div class="wallet-row"><span class="wallet">' + setup.money(v.s.money) + '</span>'
+			+ (v.today && v.today.income ? '<span class="muted">overnight takings ' + setup.money(v.today.income) + '</span>' : "")
+			+ '</div>';
+		if (v.buffs.length) {
+			out += '<ul class="buff-list">';
+			v.buffs.forEach(function (b) {
+				out += '<li><b>' + b.label + '</b> +' + b.amount + ' ' + (STAT_LABELS[b.stat] || b.stat) + ' · ' + (b.until - setup.now()) + ' phases left</li>';
+			});
+			out += '</ul>';
+		}
+		return out;
+	};
+
+	setup.miniStatsHTML = function () {
+		var v = State.variables;
+		return '<span class="mini-item">Appeal <b>' + setup.appeal() + '</b></span>'
+			+ '<span class="mini-item">' + setup.money(v.s.money) + '</span>'
+			+ '<span class="mini-item">Popularity <b>' + v.s.fame + '</b></span>'
+			+ '<span class="mini-item">' + setup.timeLabel() + '</span>';
+	};
+
+	setup.objectiveHTML = function () {
+		var o = setup.objective();
+		return '<div class="objective"><span class="obj-tag">Next move</span><b>' + o.t + '</b><span>' + o.d + '</span></div>';
+	};
+
+	setup.siteHero = function (id) {
+		var s = setup.site(id), a = setup.art[s.art];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption><span class="banner-title">' + s.title + '</span>' + setup.creditHTML(a.by, a.pid) + '</figcaption></figure>'
+			+ '<p class="muted">' + s.desc + '</p>'
+			+ '<div class="mini-stats" id="mini-stats">' + setup.miniStatsHTML() + '</div>';
+	};
+
+	setup.bizHero = function (id) {
+		var b = setup.biz[id], a = setup.art[b.art];
+		return '<figure class="banner"><img src="media/' + a.img + '" alt="">'
+			+ '<figcaption><span class="banner-title">' + b.name + '</span>' + setup.creditHTML(a.by, a.pid) + '</figcaption></figure>'
+			+ '<p class="muted">' + b.blurb + '</p>'
+			+ '<div class="kv"><span>Requirement</span><b>' + b.reqText + '</b></div>'
+			+ (b.cost ? '<div class="kv"><span>Cost</span><b>' + setup.money(b.cost) + '</b></div>' : "")
+			+ '<div class="kv"><span>Status</span><b>' + (State.variables.biz[id] ? "owned" : "not yet yours") + '</b></div>'
+			+ '<div class="mini-stats" id="mini-stats">' + setup.miniStatsHTML() + '</div>';
+	};
+
+	/* ================================================================== *
+	 * Toasts (floating DOM notifications, survive link bodies)
+	 * ================================================================== */
 
 	setup.toast = function (text, kind) {
 		var area = document.getElementById("toast-area");
@@ -270,12 +629,9 @@
 		}, 2200);
 	};
 
-	/* ------------------------------------------------------------------ *
+	/* ================================================================== *
 	 * Engine config
-	 * ------------------------------------------------------------------ */
+	 * ================================================================== */
 
-	// Passages are authored as HTML (<p>, <h3>, ...), so do not let
-	// SugarCube turn every newline into a <br> — it would litter widget
-	// output with empty lines. Write one <p> per paragraph in your prose.
 	Config.passages.nobr = true;
 })();
